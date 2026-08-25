@@ -15,5 +15,9 @@ enum CoreDataConstant {
     static let forestAssetEntityNames = ["Animal", "Tree", "Sculpture"]
     static let assetNameKey = "assetName"
     static let assetReadyKey = "assetReady"
+    static let assetSourceStringKey = "assetSourceString"
+    static let posterKeyKey = "posterKey"
+    static let posterSourceStringKey = "posterSourceString"
+    static let rewardIdKey = "rewardId"
     static let forestRelationName = "forest"
 }

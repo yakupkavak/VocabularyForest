@@ -239,7 +239,15 @@ final class RemoteConfigRepository: RemoteConfigRepositoryProtocol {
         }
     }
     
+    /// The catalog decides whether a restored entity's asset ships in the app bundle or must be
+    /// downloaded, so an empty read is not an acceptable answer: on a fresh install nothing is
+    /// cached yet, and callers would persist the bundle fallback for rewards that only exist
+    /// remotely. The value is activated once when the cache is still empty; afterwards this
+    /// stays a local read.
     func fetchRewardsCatalog() async throws -> RemoteConfigResponse<RemoteRewardListModel> {
+        if trimmedConfigValue(forKey: Keys.rewardsConfig).isEmpty {
+            _ = try? await remoteConfig.fetchAndActivate()
+        }
         do {
             let listValue = try remoteConfig.configValue(forKey: Keys.rewardsConfig).decoded(asType: RemoteRewardListModel.self)
             let jsonValue = remoteConfig.configValue(forKey: Keys.rewardsConfig).jsonValue

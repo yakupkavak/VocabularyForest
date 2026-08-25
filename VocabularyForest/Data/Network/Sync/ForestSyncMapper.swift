@@ -156,6 +156,10 @@ extension ForestSyncMapper {
         (data[ForestSyncConstants.updatedAtServerField] as? Timestamp)?.dateValue()
     }
 
+    /// Entities are marked ready only when the catalog actually backed the resolution. A
+    /// restore that ran before Remote Config was activated resolves everything to the app
+    /// bundle; marking those ready would freeze a downloadable reward as a bundle asset that
+    /// does not exist, so they stay unready until the hydration pass reconciles them.
     static func parseTree(_ data: [String: Any], catalogResolver: RewardCatalogResolver) -> TreeModel? {
         guard let idString = data[ForestSyncConstants.idField] as? String,
               let id = UUID(uuidString: idString) else { return nil }
@@ -177,7 +181,7 @@ extension ForestSyncMapper {
             yPosition: data[ForestSyncConstants.yPositionField] as? Double ?? 0.0,
             lastUpdatedDate: (data[ForestSyncConstants.lastUpdatedDateField] as? Timestamp)?.dateValue() ?? Date(),
             rewardId: rewardId,
-            assetReady: resolvedAsset.assetSource == .appAssets
+            assetReady: resolvedAsset.assetSource == .appAssets && resolvedAsset.isCatalogBacked
         )
     }
 
@@ -202,7 +206,7 @@ extension ForestSyncMapper {
             yPosition: data[ForestSyncConstants.yPositionField] as? Double ?? 0.0,
             lastUpdatedDate: (data[ForestSyncConstants.lastUpdatedDateField] as? Timestamp)?.dateValue() ?? Date(),
             rewardId: rewardId,
-            assetReady: resolvedAsset.assetSource == .appAssets
+            assetReady: resolvedAsset.assetSource == .appAssets && resolvedAsset.isCatalogBacked
         )
     }
 
@@ -225,7 +229,7 @@ extension ForestSyncMapper {
             yPosition: data[ForestSyncConstants.yPositionField] as? Double ?? 0.0,
             lastUpdatedDate: (data[ForestSyncConstants.lastUpdatedDateField] as? Timestamp)?.dateValue() ?? Date(),
             rewardId: rewardId,
-            assetReady: resolvedAsset.assetSource == .appAssets
+            assetReady: resolvedAsset.assetSource == .appAssets && resolvedAsset.isCatalogBacked
         )
     }
 

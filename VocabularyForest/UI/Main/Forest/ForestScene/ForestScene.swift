@@ -426,6 +426,9 @@ extension ForestScene: ForestViewModelOutputProcotol {
         }
         let manager = SculptureManager(scene: self)
         manager.setupSculpture(model: sculpture)
+        // A manager whose textures were missing never added a node to the scene; retaining it
+        // would only pile up dead managers on every refresh.
+        guard manager.model != nil else { return }
         sculptureManagers.append(manager)
     }
     
@@ -438,6 +441,7 @@ extension ForestScene: ForestViewModelOutputProcotol {
         }
         let manager = PlantManager(scene: self)
         manager.setupPlant(model: plant)
+        guard manager.model != nil else { return }
         plantManagers.append(manager)
     }
     
@@ -451,6 +455,7 @@ extension ForestScene: ForestViewModelOutputProcotol {
         }
         let animalManager = AnimalManager(scene: self)
         animalManager.setupAnimalManager(model: animal)
+        guard animalManager.model != nil else { return }
         animalManagers.append(animalManager)
     }
     

@@ -878,9 +878,10 @@ private extension ForestViewModel {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] state in
                 guard let self else { return }
-                // Refresh the scene when hydration marked at least one asset ready; ForestScene
-                // returns early on an id match, so a repeated call does not create duplicates.
-                if case .finished(let summary) = state, summary.readyCount > 0 {
+                // Refresh the scene when hydration marked at least one asset ready or repaired a
+                // wrong asset source; ForestScene returns early on an id match, so a repeated
+                // call does not create duplicates.
+                if case .finished(let summary) = state, summary.readyCount > 0 || summary.repairedCount > 0 {
                     fetchForest()
                 }
             }.store(in: &hydrationCancellable)

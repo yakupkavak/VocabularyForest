@@ -13,6 +13,9 @@ import Combine
 struct AssetHydrationSummary: Equatable {
     var readyCount: Int = 0
     var pendingCount: Int = 0
+    /// Entities whose stored asset source disagreed with the catalog and was rewritten. They may
+    /// need no download at all, but the scene still has to be refreshed for them to appear.
+    var repairedCount: Int = 0
 }
 
 enum AssetHydrationState: Equatable {
@@ -98,7 +101,7 @@ extension RewardAssetHydrationService: RewardAssetHydrationServiceProtocol {
     func hydrateMissingAssets(for forest: SafeForestModel) async -> AssetHydrationSummary {
         await queue.enqueue { [weak self] in
             guard let self else { return AssetHydrationSummary() }
-            return await self.performHydration(entities: self.pendingEntities(in: forest))
+            return await self.performHydration(in: forest)
         }
     }
 
@@ -109,7 +112,7 @@ extension RewardAssetHydrationService: RewardAssetHydrationServiceProtocol {
                   let forest = self.forestManager.fetchSafeForest(contextType: .background).data else {
                 return AssetHydrationSummary()
             }
-            return await self.performHydration(entities: self.pendingEntities(in: forest))
+            return await self.performHydration(in: forest)
         }
     }
 
@@ -142,8 +145,49 @@ private extension RewardAssetHydrationService {
         return entities
     }
 
-    func performHydration(entities: [OfflineEntity]) async -> AssetHydrationSummary {
-        var summary = AssetHydrationSummary()
+    func performHydration(in forest: SafeForestModel) async -> AssetHydrationSummary {
+        // The catalog is the authority on where an asset lives, so the repair pass runs first:
+        // an entity stored with the wrong source renders from an app-bundle atlas that does not
+        // exist and never enters the download queue below.
+        var resolver: RewardCatalogResolver? = nil
+        var catalogFetchFailed = false
+        var corrections: [AssetSourceCorrection] = []
+        var didRepair = false
+        var forest = forest
+
+        if hasCorrectableEntities(in: forest) {
+            resolver = await fetchCatalogResolver()
+            catalogFetchFailed = resolver == nil
+            if let resolver {
+                corrections = assetSourceCorrections(in: forest, using: resolver)
+            }
+            didRepair = applyAssetSourceCorrections(corrections)
+            if didRepair, let repairedForest = forestManager.fetchSafeForest(contextType: .background).data {
+                forest = repairedForest
+            }
+        }
+
+        return await downloadPendingAssets(
+            entities: pendingEntities(in: forest),
+            repairedCount: didRepair ? corrections.count : 0,
+            fetchedResolver: resolver,
+            catalogFetchAlreadyFailed: catalogFetchFailed
+        )
+    }
+
+    /// Downloads what the repair pass left queued. The catalog is reused when the repair pass
+    /// already fetched it, and otherwise fetched lazily: disk verification never hits the network.
+    func downloadPendingAssets(
+        entities: [OfflineEntity],
+        repairedCount: Int,
+        fetchedResolver: RewardCatalogResolver?,
+        catalogFetchAlreadyFailed: Bool
+    ) async -> AssetHydrationSummary {
+        var resolver = fetchedResolver
+        var catalogFetchFailed = catalogFetchAlreadyFailed
+        // Carried into the published state: a repaired entity may need no download at all, and
+        // subscribers still have to refresh the scene for it to show up.
+        var summary = AssetHydrationSummary(repairedCount: repairedCount)
         guard !entities.isEmpty else {
             stateSubject.send(.finished(summary))
             return summary
@@ -151,9 +195,6 @@ private extension RewardAssetHydrationService {
 
         stateSubject.send(.running)
 
-        // The catalog is fetched only when something actually needs downloading; disk verification never hits the network.
-        var resolver: RewardCatalogResolver? = nil
-        var catalogFetchFailed = false
         var processedAssetNames = Set<String>()
         var readyAssetNames: [String] = []
 
@@ -202,6 +243,64 @@ private extension RewardAssetHydrationService {
         flushReadyAssets(readyAssetNames)
         stateSubject.send(.finished(summary))
         return summary
+    }
+
+    // MARK: - SOURCE REPAIR
+
+    /// Only entities carrying a reward id can be repaired: without one the catalog would have to
+    /// be matched by assetName, which is ambiguous when a local and a bundle variant share it
+    /// (`reward-animal-cat` / `reward-animal-cat-bundle`).
+    func hasCorrectableEntities(in forest: SafeForestModel) -> Bool {
+        forest.trees.contains { $0.rewardId != nil }
+            || forest.animals.contains { $0.rewardId != nil }
+            || forest.sculptures.contains { $0.rewardId != nil }
+    }
+
+    /// Compares every stored entity against the catalog and returns the ones that disagree.
+    func assetSourceCorrections(in forest: SafeForestModel, using resolver: RewardCatalogResolver) -> [AssetSourceCorrection] {
+        var corrections: [String: AssetSourceCorrection] = [:]
+
+        func collect(rewardId: String?, assetName: String, storedSource: ImageSourceType, storedReady: Bool) {
+            guard let rewardId, corrections[rewardId] == nil,
+                  let resolved = resolver.resolveAsset(forRewardId: rewardId, assetName: assetName) else { return }
+            // A bundle asset is ready by definition; a downloadable one has to be verified on
+            // disk first, so it is queued rather than trusted.
+            let expectedReady = resolved.assetSource == .appAssets
+            guard storedSource != resolved.assetSource || storedReady != expectedReady else { return }
+            corrections[rewardId] = AssetSourceCorrection(
+                rewardId: rewardId,
+                assetSource: resolved.assetSource,
+                poster: resolved.poster,
+                assetReady: expectedReady
+            )
+        }
+
+        for tree in forest.trees {
+            collect(rewardId: tree.rewardId, assetName: tree.assetName, storedSource: tree.assetSource, storedReady: tree.assetReady)
+        }
+        for animal in forest.animals {
+            collect(rewardId: animal.rewardId, assetName: animal.assetName, storedSource: animal.assetSource, storedReady: animal.assetReady)
+        }
+        for sculpture in forest.sculptures {
+            collect(rewardId: sculpture.rewardId, assetName: sculpture.assetName, storedSource: sculpture.assetSource, storedReady: sculpture.assetReady)
+        }
+
+        return Array(corrections.values)
+    }
+
+    /// Writes the corrections back. Returns whether CoreData changed, so the caller knows to
+    /// re-read the forest before building the download queue.
+    func applyAssetSourceCorrections(_ corrections: [AssetSourceCorrection]) -> Bool {
+        guard !corrections.isEmpty else { return false }
+
+        let rewardIds = corrections.map(\.rewardId).joined(separator: ", ")
+        let result = forestManager.correctAssetSources(corrections, contextType: .background)
+        if result.status == .error {
+            logger.error("Hydration could not repair asset sources for: \(rewardIds)", category: .asset)
+            return false
+        }
+        logger.debug("Hydration repaired asset sources for: \(rewardIds)", category: .asset)
+        return result.data == true
     }
 
     // MARK: - Verification

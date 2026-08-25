@@ -102,6 +102,7 @@ protocol ForestDataManagerProtocol: AnyObject {
     func updateDiamondValue(diamond: Int, contextType: ForestDataManager.ContextType) -> Resource<Bool>
     func claimReward(model: ReadyRewardModel, contextType: ForestDataManager.ContextType) throws
     func markAssetsReady(assetNames: [String], contextType: ForestDataManager.ContextType) -> Resource<Bool>
+    func correctAssetSources(_ corrections: [AssetSourceCorrection], contextType: ForestDataManager.ContextType) -> Resource<Bool>
     func updateDailySpinTime(time: Date, contextType: ForestDataManager.ContextType) throws
     func updateWeeklyStreak(day: Int, time: Date, contextType: ForestDataManager.ContextType) throws
     func updateClaimedAdventureTier(track: AdventureMemoryTrack, wordCount: Int, time: Date, contextType: ForestDataManager.ContextType) throws
@@ -483,6 +484,37 @@ extension ForestDataManager {
                         forest: forest,
                         context: context
                     ) || changed
+                }
+                guard changed else { return Resource.success(false) }
+                try save(context: context)
+                return Resource.success(true)
+            } catch {
+                return Resource.error(error: ForestError.saveError)
+            }
+        }
+    }
+
+    /// Rewrites the asset placement of entities whose stored source disagrees with the rewards
+    /// catalog, matched by reward id. Like `markAssetsReady` this is device-local repair state:
+    /// `lastUpdatedDate` stays untouched so the correction never travels to the cloud as an edit.
+    func correctAssetSources(_ corrections: [AssetSourceCorrection], contextType: ContextType) -> Resource<Bool> {
+        guard !corrections.isEmpty else { return Resource.success(false) }
+        let context = getContext(for: contextType)
+        return context.performAndWait {
+            guard let forest = getCurrentForest(context: context) else {
+                return Resource.error(error: ForestError.emptyForest)
+            }
+            do {
+                var changed = false
+                for correction in corrections {
+                    for entityName in CoreDataConstant.forestAssetEntityNames {
+                        changed = try applyAssetSourceCorrection(
+                            correction,
+                            entityName: entityName,
+                            forest: forest,
+                            context: context
+                        ) || changed
+                    }
                 }
                 guard changed else { return Resource.success(false) }
                 try save(context: context)
@@ -1099,6 +1131,37 @@ private extension ForestDataManager {
             entity.setValue(true, forKey: CoreDataConstant.assetReadyKey)
         }
         return !entities.isEmpty
+    }
+
+    /// Writes one correction onto every matching entity, skipping the ones already in the
+    /// corrected state so a repeated pass produces no CoreData churn.
+    func applyAssetSourceCorrection(
+        _ correction: AssetSourceCorrection,
+        entityName: String,
+        forest: Forest,
+        context: NSManagedObjectContext
+    ) throws -> Bool {
+        let request = NSFetchRequest<NSManagedObject>(entityName: entityName)
+        request.predicate = NSPredicate(
+            format: "%K == %@ AND %K == %@",
+            CoreDataConstant.rewardIdKey, correction.rewardId,
+            CoreDataConstant.forestRelationName, forest
+        )
+        let entities = try context.fetch(request)
+        var changed = false
+        for entity in entities {
+            let storedSource = entity.value(forKey: CoreDataConstant.assetSourceStringKey) as? String
+            let storedReady = entity.value(forKey: CoreDataConstant.assetReadyKey) as? Bool ?? false
+            guard storedSource != correction.assetSource.rawValue || storedReady != correction.assetReady else {
+                continue
+            }
+            entity.setValue(correction.assetSource.rawValue, forKey: CoreDataConstant.assetSourceStringKey)
+            entity.setValue(correction.poster.key, forKey: CoreDataConstant.posterKeyKey)
+            entity.setValue(correction.poster.source.rawValue, forKey: CoreDataConstant.posterSourceStringKey)
+            entity.setValue(correction.assetReady, forKey: CoreDataConstant.assetReadyKey)
+            changed = true
+        }
+        return changed
     }
 
     private func generateValidPosition(for type: ForestObjectType, contextType: ContextType) -> (x: Double, y: Double) {
