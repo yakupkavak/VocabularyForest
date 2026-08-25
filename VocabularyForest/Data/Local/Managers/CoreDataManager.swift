@@ -286,6 +286,13 @@ extension CoreDataManager {
         }
     }
     
+    /// Inserts a book into `bookcase` without saving and without scheduling a reminder;
+    /// the caller owns the save. Only `importBookcase` uses this, and a packet is a bulk
+    /// insert: saving per word would post one Core Data save notification per word, and
+    /// every one of those drives a full bookcase feed refresh. Reminders are skipped for
+    /// the same reason -- iOS keeps only 64 pending notification requests, so scheduling
+    /// one per packet word just burns main-actor time to have them dropped.
+    /// Single-word flows use `createSafeBook`, which still saves and schedules.
     func createBook(learningWord: String,
                     meaningWord: String,
                     exampleSentence: String?,
@@ -305,17 +312,6 @@ extension CoreDataManager {
             book.bookcase = bookcase
             book.partOfSpeech = partOfSpeech
             book.shortMemory = true
-            save(in: context)
-            let persistentBookID = book.objectID.uriRepresentation().absoluteString
-            Task { @MainActor [weak self] in
-                self?.notificationManager?.createNotification(
-                    bookId: persistentBookID,
-                    learningWord: learningWord,
-                    meaningWord: meaningWord,
-                    description: descriptionWord ?? "",
-                    example: exampleSentence ?? ""
-                )
-            }
             return book
         }
     }
