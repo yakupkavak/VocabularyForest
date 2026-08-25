@@ -344,14 +344,28 @@ extension CoreDataManager {
         let context = getContext(for: contextType)
         context.performAndWait {
             if let bookModel = fetchSingleBook(book: book, contextType: contextType) {
+                let reminderIDs = reminderIdentifiers(for: bookModel)
                 context.delete(bookModel)
-                let persistentBookID = bookModel.objectID.uriRepresentation().absoluteString
                 Task { @MainActor [weak self] in
-                    self?.notificationManager?.deleteNotification(bookId: persistentBookID)
+                    self?.notificationManager?.deleteNotifications(bookIds: reminderIDs)
                 }
                 save(in: context)
             }
         }
+    }
+
+    /// Every identifier a book's reminder may have been scheduled under.
+    ///
+    /// `createSafeBook` keys the request on the book's UUID, but packet imports used to
+    /// key it on the object id, so rows from older installs carry that spelling instead.
+    /// Removal has to try both or the reminder outlives the word it asks about -- and
+    /// since iOS keeps only 64 pending requests, every stray one crowds out a live word.
+    private func reminderIdentifiers(for book: Book) -> [String] {
+        var identifiers = [book.objectID.uriRepresentation().absoluteString]
+        if let id = book.id {
+            identifiers.append(id.uuidString)
+        }
+        return identifiers
     }
     
     // MARK: - FETCH HELPER
@@ -739,12 +753,7 @@ extension CoreDataManager {
         var reminderIDs: [String] = []
         if let books = bookcase.books as? Set<Book> {
             for book in books {
-                // Reminders are keyed by object id in some flows and by the book's UUID
-                // in others, so clear both spellings rather than leaving strays behind.
-                reminderIDs.append(book.objectID.uriRepresentation().absoluteString)
-                if let id = book.id {
-                    reminderIDs.append(id.uuidString)
-                }
+                reminderIDs.append(contentsOf: reminderIdentifiers(for: book))
                 context.delete(book)
             }
         }
