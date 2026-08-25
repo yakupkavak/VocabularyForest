@@ -22,6 +22,7 @@ protocol NotificationManagerProtocol: ObservableObject where ObjectWillChangePub
     func requestDisable() async
     func createNotification(bookId: String, learningWord: String, meaningWord: String, description: String, example: String)
     func deleteNotification(bookId: String)
+    func deleteNotifications(bookIds: [String])
     func removeAllNotification()
 }
 
@@ -174,6 +175,13 @@ class NotificationManager: NotificationManagerProtocol {
     
     func deleteNotification(bookId: String) {
         center.removePendingNotificationRequests(withIdentifiers: [bookId])
+    }
+
+    /// Clears many reminders in one call. Deleting a bookcase can drop thousands of
+    /// books at once, and one request per book means one daemon round trip per book.
+    func deleteNotifications(bookIds: [String]) {
+        guard !bookIds.isEmpty else { return }
+        center.removePendingNotificationRequests(withIdentifiers: bookIds)
     }
     
     func removeAllNotification() {

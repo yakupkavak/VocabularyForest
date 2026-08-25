@@ -711,33 +711,48 @@ extension CoreDataManager {
     func deleteBookcase(bookcase model: BookcaseModel, contextType: ContextType) {
         let context = getContext(for: contextType)
         context.performAndWait {
-            let bookcase = fetchSingleBookcase(bookcase: model, contextType: contextType)
-            if let bookcase {
-                if let books = bookcase.books as? Set<Book> {
-                    for book in books {
-                        if let bookModel = try? book.safeObject(context: context) {
-                            deleteBook(book: bookModel, contextType: contextType)
-                        }
-                    }
-                }
-                context.delete(bookcase)
-            }
-            save(in: context)
+            guard let bookcase = fetchSingleBookcase(bookcase: model, contextType: contextType) else { return }
+            purge(bookcase, in: context)
         }
     }
     
     func deleteBookcase(bookcase: Bookcase, contextType: ContextType) {
         let context = getContext(for: contextType)
         context.performAndWait {
-            if let books = bookcase.books as? Set<Book> {
-                for book in books {
-                    if let bookModel = try? book.safeObject(context: context) {
-                        deleteBook(book: bookModel, contextType: contextType)
-                    }
+            purge(bookcase, in: context)
+        }
+    }
+
+    /// Deletes a bookcase and its books in a single save.
+    ///
+    /// Each book used to go through `safeObject` and then `deleteBook`, which refetched
+    /// it by id and saved the context again -- so clearing a packet-sized bookcase meant
+    /// thousands of fetches, thousands of saves, and a full bookcase feed refresh per
+    /// word, all on the caller's thread. Deleting straight off the relationship keeps it
+    /// to one save and one refresh.
+    ///
+    /// The books have to be deleted explicitly: the `books` relationship uses the Nullify
+    /// delete rule, so dropping only the bookcase would leave every word orphaned. Going
+    /// through the objects rather than `safeObject` also means a record with missing
+    /// fields is deleted instead of being silently skipped and left behind.
+    private func purge(_ bookcase: Bookcase, in context: NSManagedObjectContext) {
+        var reminderIDs: [String] = []
+        if let books = bookcase.books as? Set<Book> {
+            for book in books {
+                // Reminders are keyed by object id in some flows and by the book's UUID
+                // in others, so clear both spellings rather than leaving strays behind.
+                reminderIDs.append(book.objectID.uriRepresentation().absoluteString)
+                if let id = book.id {
+                    reminderIDs.append(id.uuidString)
                 }
+                context.delete(book)
             }
-            viewContext.delete(bookcase)
-            save(in: context)
+        }
+        context.delete(bookcase)
+        save(in: context)
+        guard !reminderIDs.isEmpty else { return }
+        Task { @MainActor [weak self] in
+            self?.notificationManager?.deleteNotifications(bookIds: reminderIDs)
         }
     }
     
