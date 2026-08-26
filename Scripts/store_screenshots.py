@@ -54,7 +54,8 @@ SCREENSHOT_NAMES = ["01_game", "02_adventure_road", "03_add_word", "04_bookcases
 # bookcases of other languages.
 BOOKCASE_SHOTS = {"01_game", "03_add_word", "04_bookcases"}
 
-# The learning side is the same for every bookcase in the store screenshots.
+# The learning side of nearly every folder: the app is shown teaching English. English itself
+# is the exception — its bookcases teach Spanish, since an English/English one cannot exist.
 LEARNING_LANGUAGE_CODE = "en-US"
 
 # Keys the UI test needs resolved into the language being captured.
@@ -97,10 +98,11 @@ class Language:
     app_language: str  # value for AppleLanguages / knownRegions
     locale: str  # value for AppleLocale
     meaning_code: str  # bookcase meaning language stored in Core Data
+    learning_code: str = LEARNING_LANGUAGE_CODE  # bookcase learning language
 
 
-# English is skipped: there is no English/English bookcase on the device.
 LANGUAGES = [
+    Language("English", "en", "en_US", "en-US", learning_code="es"),
     Language("Turkish", "tr", "tr_TR", "tr"),
     Language("Arabic", "ar", "ar_SA", "ar"),
     Language("German", "de", "de_DE", "de"),
@@ -213,8 +215,8 @@ def app_store_path(udid: str) -> Path:
     return Path(container) / "Library/Application Support/VocabularyForest.sqlite"
 
 
-def read_bookcases(store: Path) -> list[tuple[str, str, float]]:
-    """Returns (name, meaning language, created date) newest first, matching the app's order."""
+def read_bookcases(store: Path) -> list[tuple[str, str, str, float]]:
+    """Returns (name, learning, meaning, created) newest first, matching the app's order."""
     with tempfile.TemporaryDirectory() as tmp:
         copy = Path(tmp) / "store.sqlite"
         for suffix in ["", "-wal", "-shm"]:
@@ -223,17 +225,18 @@ def read_bookcases(store: Path) -> list[tuple[str, str, float]]:
                 shutil.copy(source, str(copy) + suffix)
         connection = sqlite3.connect(str(copy))
         rows = connection.execute(
-            "SELECT ZNAME, ZMEANINGLANGUAGE, ZCREATEDDATE FROM ZBOOKCASE ORDER BY ZCREATEDDATE DESC"
+            "SELECT ZNAME, ZLEARNINGLANGUAGE, ZMEANINGLANGUAGE, ZCREATEDDATE"
+            " FROM ZBOOKCASE ORDER BY ZCREATEDDATE DESC"
         ).fetchall()
         connection.close()
     return rows
 
 
-def bookcase_named(rows, prefix: str, meaning_code: str) -> str:
-    for name, meaning, _ in rows:
-        if meaning == meaning_code and name.startswith(prefix):
+def bookcase_named(rows, prefix: str, learning_code: str, meaning_code: str) -> str:
+    for name, learning, meaning, _ in rows:
+        if learning == learning_code and meaning == meaning_code and name.startswith(prefix):
             return name
-    raise RuntimeError(f"No '{prefix}' bookcase for meaning language '{meaning_code}'")
+    raise RuntimeError(f"No '{prefix}' bookcase for '{learning_code}' / '{meaning_code}'")
 
 
 # --- LOCALIZATION -----------------------------------------------------------------------
@@ -254,9 +257,9 @@ def localized(catalog: dict, key: str, language: str) -> str:
     return value if value else key
 
 
-def language_line(catalog: dict, language: str, meaning_code: str) -> str:
+def language_line(catalog: dict, language: str, learning_code: str, meaning_code: str) -> str:
     """Reproduces the `<learning> / <meaning>` subtitle rendered by `BookcaseRow`."""
-    learning = localized(catalog, LANGUAGE_DISPLAY_KEYS[LEARNING_LANGUAGE_CODE], language)
+    learning = localized(catalog, LANGUAGE_DISPLAY_KEYS[learning_code], language)
     meaning = localized(catalog, LANGUAGE_DISPLAY_KEYS[meaning_code], language)
     return f"{learning} / {meaning}"
 
@@ -343,9 +346,19 @@ def capture(
 ) -> list[str]:
     needs_bookcases = bool(set(wanted) & BOOKCASE_SHOTS)
     # The test requires both keys even when the shot never opens a bookcase.
-    b1 = bookcase_named(bookcases, "B1", language.meaning_code) if needs_bookcases else "-"
-    a2 = bookcase_named(bookcases, "A2", language.meaning_code) if needs_bookcases else "-"
-    line = language_line(catalog, language.app_language, language.meaning_code)
+    b1 = (
+        bookcase_named(bookcases, "B1", language.learning_code, language.meaning_code)
+        if needs_bookcases
+        else "-"
+    )
+    a2 = (
+        bookcase_named(bookcases, "A2", language.learning_code, language.meaning_code)
+        if needs_bookcases
+        else "-"
+    )
+    line = language_line(
+        catalog, language.app_language, language.learning_code, language.meaning_code
+    )
 
     environment = {
         "SHOT_LANGUAGE": language.app_language,
