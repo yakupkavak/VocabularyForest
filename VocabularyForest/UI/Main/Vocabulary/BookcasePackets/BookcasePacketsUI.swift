@@ -111,20 +111,17 @@ extension BookcasePacketsUI {
                     } else {
                         ForEach(sortedGroups, id: \.language) { group in
                             BookcasePacketRow(language: group.language, libraries: group.libs) { library in
-                                viewModel.downloadLibrary(model: library)
-                                /*
                                 PopupManager.shared.show {
                                     LibraryPopUp(
                                         titleText: String(localized: "Download Vocabulary"),
                                         descriptionText: String(localized: "You can download a vocabulary by watching a video. Would you like to watch a video?"),
-                                        onConfirm: { if let rootVC = UIApplication.shared.windows.first?.rootViewController {
+                                        onConfirm: {
+                                            guard let rootVC = Self.activeRootViewController else { return }
                                             viewModel.showAdAndDownload(from: rootVC, library: library)
-                                        }
                                         },
                                         onClose: { PopupManager.shared.dismiss() },
                                         confirmText: String(localized: "Watch the Video"))
                                 }
-                                 */
                             }
                         }
                     }
@@ -135,6 +132,21 @@ extension BookcasePacketsUI {
     
     var emptyView: some View {
         CustomEmptyView(emptyText: String(localized: "Hiçbir kitaplık bulunamadı"))
+    }
+}
+
+// MARK: - HELPERS
+
+private extension BookcasePacketsUI {
+
+    /// The rewarded ad needs a presenting controller; the popup lives in the
+    /// global SwiftUI overlay, so the key window's root is the one to use.
+    static var activeRootViewController: UIViewController? {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }?
+            .windows.first { $0.isKeyWindow }?
+            .rootViewController
     }
 }
 /*

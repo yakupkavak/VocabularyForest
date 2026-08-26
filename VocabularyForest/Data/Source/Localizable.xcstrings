@@ -17505,7 +17505,6 @@
       }
     },
     "Download Vocabulary" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -41668,7 +41667,6 @@
       }
     },
     "Watch the Video" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -43064,7 +43062,6 @@
       }
     },
     "You can download a vocabulary by watching a video. Would you like to watch a video?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
