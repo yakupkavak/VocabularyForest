@@ -455,6 +455,10 @@ private extension ForestUI {
             announcementSignHotspot(in: geo.size)
         }
         .ignoresSafeArea()
+        // These overlays mirror positions computed in SpriteKit's coordinate space, which never
+        // flips. Letting SwiftUI mirror them in RTL puts every hotspot on the opposite side of
+        // the sprite it belongs to — the announcement sign's target then covers empty ground.
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     /// VoiceOver/Voice Control target over the announcement sign's launch position.
