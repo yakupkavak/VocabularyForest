@@ -49,6 +49,11 @@ OUTPUT_ROOT = (
 
 SCREENSHOT_NAMES = ["01_game", "02_adventure_road", "03_add_word", "04_bookcases"]
 
+# The adventure road is reached from the forest alone, so it is the one shot that needs no
+# bookcase on the device. Looking one up for it would fail on a device that only carries the
+# bookcases of other languages.
+BOOKCASE_SHOTS = {"01_game", "03_add_word", "04_bookcases"}
+
 # The learning side is the same for every bookcase in the store screenshots.
 LEARNING_LANGUAGE_CODE = "en-US"
 
@@ -336,8 +341,10 @@ def capture(
     results_dir: Path,
     wanted: list[str],
 ) -> list[str]:
-    b1 = bookcase_named(bookcases, "B1", language.meaning_code)
-    a2 = bookcase_named(bookcases, "A2", language.meaning_code)
+    needs_bookcases = bool(set(wanted) & BOOKCASE_SHOTS)
+    # The test requires both keys even when the shot never opens a bookcase.
+    b1 = bookcase_named(bookcases, "B1", language.meaning_code) if needs_bookcases else "-"
+    a2 = bookcase_named(bookcases, "A2", language.meaning_code) if needs_bookcases else "-"
     line = language_line(catalog, language.app_language, language.meaning_code)
 
     environment = {
@@ -353,7 +360,10 @@ def capture(
     if wanted != SCREENSHOT_NAMES:
         environment["SHOT_ONLY"] = ",".join(wanted)
 
-    log(f"{language.folder}: {b1} / {a2} — '{line}'")
+    if needs_bookcases:
+        log(f"{language.folder}: {b1} / {a2} — '{line}'")
+    else:
+        log(f"{language.folder}: '{line}'")
 
     shutdown(udid)
     set_system_language(udid, language)
