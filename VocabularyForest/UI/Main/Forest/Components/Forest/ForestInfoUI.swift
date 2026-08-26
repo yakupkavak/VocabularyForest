@@ -103,7 +103,7 @@ private extension ForestInfoUI {
             }
             infoRow(
                 title: "Altın: \(forestModel.gold)",
-                detail: "Gelecek güncelleme ile mağazada kullanabileceksin."
+                detail: "Mağazada eşya almak için harcayabilirsin."
             ) {
                 Image("gold_icon").resizable().scaledToFit().frame(width: Constants.iconWidth, height: Constants.iconHeight).a11yDecorative()
             }
