@@ -61,7 +61,7 @@ enum AppDependencyConfigurer {
         let rewardNotificationService = RewardNotificationService(forestManager: forestData, adventureRoadService: adventureRoadService)
         let cloudRestorePromptService = CloudRestorePromptService(authManager: authManager, syncManager: cloudSyncManager, forestManager: forestData, assetHydrationService: rewardAssetHydrationService, analyticsService: analyticsService)
         let gameManager = GameManager()
-        let rewardedAdService = InstantGrantRewardedAdService()
+        let rewardedAdService = AdMobRewardedAdService()
         let forestAdventure = ForestAdventureService(forestManager: forestData, playerManager: playerDataManager, coreData: coreData, remoteConfig: remoteConfigRepository, documentRepository: documentRepository, rewardRepository: rewardRepository, questService: questService, dailySpinService: dailySpinService, weeklyRewardService: weeklyRewardService, adventureRoadService: adventureRoadService, marketService: marketService, packageService: packageService, chestService: chestRepository, gameManager: gameManager, analyticsService: analyticsService)
         coreData.notificationManager = notificationManager
         cloudSyncManager.dataManager = forestData

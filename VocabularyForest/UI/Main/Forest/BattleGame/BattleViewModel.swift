@@ -120,7 +120,11 @@ class BattleViewModel: ObservableObject {
         self.questService = questService
         self.gameManager = gameManager
         self.analyticsService = analyticsService
-        
+
+        // Warm up the rewarded ad at battle start so it is ready if the player
+        // dies and takes the watch-ad continue offer.
+        rewardedAdService.preloadAd()
+
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
             guard let self else { return }
             secondsElapsed += 1
