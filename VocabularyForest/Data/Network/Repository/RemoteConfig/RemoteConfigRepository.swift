@@ -56,6 +56,13 @@ private extension RemoteConfigRepository {
     private enum DefaultsKeys {
         static let remoteConfigIDPrefix = "remote_config.last_id."
     }
+
+    enum Constants {
+        /// The config carries economy balance values that change on a release
+        /// cadence, never feature availability, so refetching at most twice a day
+        /// is enough and keeps a device's behaviour stable between launches.
+        static let minimumFetchInterval: TimeInterval = 12 * 60 * 60
+    }
 }
 
 final class RemoteConfigRepository: RemoteConfigRepositoryProtocol {
@@ -70,7 +77,7 @@ final class RemoteConfigRepository: RemoteConfigRepositoryProtocol {
         self.remoteConfig = remoteConfig ?? RemoteConfig.remoteConfig()
         self.userDefaults = userDefaults
         let settings = RemoteConfigSettings()
-        settings.minimumFetchInterval = 0
+        settings.minimumFetchInterval = Constants.minimumFetchInterval
         self.remoteConfig.configSettings = settings
     }
     
@@ -79,8 +86,7 @@ final class RemoteConfigRepository: RemoteConfigRepositoryProtocol {
             let remoteJson = try await fetchJSONString(forKey: Keys.configParameters)
             let data = Data(remoteJson.utf8)
             let listValue = try JSONDecoder().decode(ConfigParametersList.self, from: data)
-
-            let jsonValue = remoteConfig.configValue(forKey: Keys.configParameters).jsonValue
+            let jsonValue = try JSONSerialization.jsonObject(with: data)
             let response = RemoteConfigResponse(model: listValue, rawData: jsonValue)
             return Resource.success(response)
         }catch {
@@ -89,34 +95,17 @@ final class RemoteConfigRepository: RemoteConfigRepositoryProtocol {
     }
 
     func fetchDailySpinRewards() async throws -> RemoteConfigResponse<RemoteDailySpinListModel> {
-        do {
-            let listValue = try remoteConfig.configValue(forKey: Keys.dailySpinRewards).decoded(asType: RemoteDailySpinListModel.self)
-            let jsonValue = remoteConfig.configValue(forKey: Keys.dailySpinRewards).jsonValue
-            let response = RemoteConfigResponse(model: listValue, rawData: jsonValue)
-            return response
-        }catch {
-            throw error
-        }
+        try loadResponse(forKey: Keys.dailySpinRewards, as: RemoteDailySpinListModel.self)
     }
     
     func fetchChestConfig() async throws -> RemoteConfigResponse<RemoteChestConfigResponse> {
-        do {
-            let listValue = try remoteConfig.configValue(forKey: Keys.chestRewardConfig).decoded(asType: RemoteChestConfigResponse.self)
-            let jsonValue = remoteConfig.configValue(forKey: Keys.chestRewardConfig).jsonValue
-            let response = RemoteConfigResponse(model: listValue, rawData: jsonValue)
-            return response
-        }catch {
-            throw error
-        }
+        try loadResponse(forKey: Keys.chestRewardConfig, as: RemoteChestConfigResponse.self)
     }
     
     func fetchQuestsConfig() async -> Resource<RemoteConfigResponse<RemoteQuestListModel>> {
         do {
-            let listValue = try remoteConfig.configValue(forKey: Keys.questsConfig).decoded(asType: RemoteQuestListModel.self)
-            let jsonValue = remoteConfig.configValue(forKey: Keys.questsConfig).jsonValue
-            let response = RemoteConfigResponse(model: listValue, rawData: jsonValue)
-            return Resource.success(response)
-        }catch {
+            return .success(try loadResponse(forKey: Keys.questsConfig, as: RemoteQuestListModel.self))
+        } catch {
             return .error(error: RemoteConfigError.decodeFailed)
         }
         /*
@@ -172,14 +161,7 @@ final class RemoteConfigRepository: RemoteConfigRepositoryProtocol {
     }
 
     func fetchWeeklyRewards() async throws -> RemoteConfigResponse<RemoteWeeklyListModel> {
-        do {
-            let listValue = try remoteConfig.configValue(forKey: Keys.weeklyRewards).decoded(asType: RemoteWeeklyListModel.self)
-            let jsonValue = remoteConfig.configValue(forKey: Keys.weeklyRewards).jsonValue
-            let response = RemoteConfigResponse(model: listValue, rawData: jsonValue)
-            return response
-        }catch {
-            throw error
-        }
+        try loadResponse(forKey: Keys.weeklyRewards, as: RemoteWeeklyListModel.self)
         /*
         let decodedResult: Result<DecodedPayload<RemoteWeeklyRewardItemDTO>, RemoteConfigError> = await fetchDecodedArray(
             forKey: Keys.weeklyRewards,
@@ -207,36 +189,15 @@ final class RemoteConfigRepository: RemoteConfigRepositoryProtocol {
     }
 
     func fetchAdventureRoadConfig() async throws -> RemoteConfigResponse<RemoteAdventureRoadListModel> {
-        do {
-            let listValue = try remoteConfig.configValue(forKey: Keys.adventureRoadRewards).decoded(asType: RemoteAdventureRoadListModel.self)
-            let jsonValue = remoteConfig.configValue(forKey: Keys.adventureRoadRewards).jsonValue
-            let response = RemoteConfigResponse(model: listValue, rawData: jsonValue)
-            return response
-        }catch {
-            throw error
-        }
+        try loadResponse(forKey: Keys.adventureRoadRewards, as: RemoteAdventureRoadListModel.self)
     }
     
     func fetchMarketConfig() async throws -> RemoteConfigResponse<RemoteMarketListModel> {
-        do {
-            let listValue = try remoteConfig.configValue(forKey: Keys.marketConfig).decoded(asType: RemoteMarketListModel.self)
-            let jsonValue = remoteConfig.configValue(forKey: Keys.marketConfig).jsonValue
-            let response = RemoteConfigResponse(model: listValue, rawData: jsonValue)
-            return response
-        }catch {
-            throw error
-        }
+        try loadResponse(forKey: Keys.marketConfig, as: RemoteMarketListModel.self)
     }
     
     func fetchGameEconomyConfig() async throws -> RemoteConfigResponse<GameEconomyConfigModel> {
-        do {
-            let listValue = try remoteConfig.configValue(forKey: Keys.gameEconomyConfig).decoded(asType: GameEconomyConfigModel.self)
-            let jsonValue = remoteConfig.configValue(forKey: Keys.gameEconomyConfig).jsonValue
-            let response = RemoteConfigResponse(model: listValue, rawData: jsonValue)
-            return response
-        }catch {
-            throw error
-        }
+        try loadResponse(forKey: Keys.gameEconomyConfig, as: GameEconomyConfigModel.self)
     }
     
     /// The catalog decides whether a restored entity's asset ships in the app bundle or must be
@@ -245,17 +206,10 @@ final class RemoteConfigRepository: RemoteConfigRepositoryProtocol {
     /// remotely. The value is activated once when the cache is still empty; afterwards this
     /// stays a local read.
     func fetchRewardsCatalog() async throws -> RemoteConfigResponse<RemoteRewardListModel> {
-        if trimmedConfigValue(forKey: Keys.rewardsConfig).isEmpty {
+        if !usesLocalTestConfigs, trimmedConfigValue(forKey: Keys.rewardsConfig).isEmpty {
             _ = try? await remoteConfig.fetchAndActivate()
         }
-        do {
-            let listValue = try remoteConfig.configValue(forKey: Keys.rewardsConfig).decoded(asType: RemoteRewardListModel.self)
-            let jsonValue = remoteConfig.configValue(forKey: Keys.rewardsConfig).jsonValue
-            let response = RemoteConfigResponse(model: listValue, rawData: jsonValue)
-            return response
-        }catch {
-            throw error
-        }
+        return try loadResponse(forKey: Keys.rewardsConfig, as: RemoteRewardListModel.self)
     }
 }
 
@@ -339,6 +293,11 @@ private extension RemoteConfigRepository {
     }
 
     func fetchJSONString(forKey key: String) async throws -> String {
+        #if DEBUG
+        if LocalRemoteConfigSource.isEnabled {
+            return String(decoding: try LocalRemoteConfigSource.jsonData(forKey: key), as: UTF8.self)
+        }
+        #endif
         let cachedValue = trimmedConfigValue(forKey: key)
         let hasCachedValue = !cachedValue.isEmpty
 
@@ -431,6 +390,28 @@ private extension RemoteConfigRepository {
         let fallbackFormatter = ISO8601DateFormatter()
         fallbackFormatter.formatOptions = [.withInternetDateTime]
         return fallbackFormatter.date(from: raw)
+    }
+
+    /// Debug builds can point the repository at the JSON files under Preview Content
+    /// (see `LocalRemoteConfigSource`); release builds always read Firebase.
+    var usesLocalTestConfigs: Bool {
+        #if DEBUG
+        return LocalRemoteConfigSource.isEnabled
+        #else
+        return false
+        #endif
+    }
+
+    func loadResponse<T: Decodable>(forKey key: String, as type: T.Type) throws -> RemoteConfigResponse<T> {
+        #if DEBUG
+        if LocalRemoteConfigSource.isEnabled {
+            let data = try LocalRemoteConfigSource.jsonData(forKey: key)
+            let model = try JSONDecoder().decode(T.self, from: data)
+            return RemoteConfigResponse(model: model, rawData: try JSONSerialization.jsonObject(with: data))
+        }
+        #endif
+        let value = remoteConfig.configValue(forKey: key)
+        return RemoteConfigResponse(model: try value.decoded(asType: T.self), rawData: value.jsonValue)
     }
 
     func trimmedConfigValue(forKey key: String) -> String {

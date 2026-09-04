@@ -1,5 +1,5 @@
 {
-  "id": "daily_spin_rewards_config_v4",
+  "id": "daily_spin_rewards_config_v6",
   "items": [
     {
       "id": 1,
@@ -9,16 +9,8 @@
         "#FFD700",
         "#FF8C00"
       ],
-      "text": {
-        "tr": "Altın Sandık",
-        "en": "Gold Chest",
-        "es": "Cofre de Oro",
-        "fr": "Coffre d'Or",
-        "de": "Goldtruhe",
-        "pt": "Baú de Ouro"
-      },
       "reward": {
-        "id": "reward-gold-chest",
+        "id": "reward-chest-gold",
         "type": "chest",
         "category": "gold",
         "rewardCount": 1,
@@ -29,28 +21,28 @@
           "es": "Cofre de Oro",
           "fr": "Coffre d'Or",
           "de": "Goldtruhe",
-          "pt": "Baú de Ouro"
+          "pt": "Baú de Ouro",
+          "it": "Scrigno d'oro",
+          "ru": "Золотой сундук",
+          "ar": "صندوق ذهبي",
+          "hi": "स्वर्ण संदूक",
+          "ja": "ゴールドチェスト",
+          "ko": "골드 상자",
+          "zh": "黄金宝箱"
         }
       }
     },
     {
       "id": 4,
-      "weight": 0.6,
+      "weight": 1.2,
       "textColorHex": "#FFFFFF",
       "backgroundHexes": [
-        "#00FFFF",
-        "#4682B4"
+        "#E0F7FA",
+        "#B3E5FC",
+        "#E1F5FE"
       ],
-      "text": {
-        "tr": "Elmas Sandık",
-        "en": "Diamond Chest",
-        "es": "Cofre de Diamante",
-        "fr": "Coffre de Diamant",
-        "de": "Diamantkiste",
-        "pt": "Baú de Diamante"
-      },
       "reward": {
-        "id": "reward-diamond-chest",
+        "id": "reward-chest-diamond",
         "type": "chest",
         "category": "diamond",
         "rewardCount": 1,
@@ -61,7 +53,14 @@
           "es": "Cofre de Diamante",
           "fr": "Coffre Diamant",
           "de": "Diamanttruhe",
-          "pt": "Baú de Diamante"
+          "pt": "Baú de Diamante",
+          "it": "Scrigno di diamanti",
+          "ru": "Алмазный сундук",
+          "ar": "صندوق الألماس",
+          "hi": "हीरा संदूक",
+          "ja": "ダイヤチェスト",
+          "ko": "다이아몬드 상자",
+          "zh": "钻石宝箱"
         }
       }
     },
@@ -74,26 +73,40 @@
         "#FFD700"
       ],
       "text": {
-        "tr": "450 Altın",
-        "en": "450 Gold",
-        "es": "450 Oro",
-        "fr": "450 Or",
-        "de": "450 Gold",
-        "pt": "450 Ouro"
+        "tr": "500 Altın",
+        "en": "500 Gold",
+        "es": "500 Oro",
+        "fr": "500 Or",
+        "de": "500 Gold",
+        "pt": "500 Ouro",
+        "it": "500 oro",
+        "ru": "500 золота",
+        "ar": "500 ذهب",
+        "hi": "500 स्वर्ण",
+        "ja": "500ゴールド",
+        "ko": "골드 500",
+        "zh": "500 金币"
       },
       "reward": {
-        "id": "reward-gold-resource",
+        "id": "reward-gold",
         "type": "standart",
         "category": "gold",
-        "rewardCount": 450,
+        "rewardCount": 500,
         "assetName": "gold_icon",
         "displayName": {
-          "tr": "450 Altın",
-          "en": "450 Gold",
-          "es": "450 Oro",
-          "fr": "450 Or",
-          "de": "450 Gold",
-          "pt": "450 Ouro"
+          "tr": "Altın",
+          "en": "Gold",
+          "es": "Oro",
+          "fr": "Or",
+          "de": "Gold",
+          "pt": "Ouro",
+          "it": "Oro",
+          "ru": "Золото",
+          "ar": "ذهب",
+          "hi": "स्वर्ण",
+          "ja": "ゴールド",
+          "ko": "골드",
+          "zh": "金币"
         },
         "imageSource": "local",
         "localImageName": "gold_icon"
@@ -108,26 +121,40 @@
         "#1E90FF"
       ],
       "text": {
-        "tr": "20 Damla",
-        "en": "20 Drops",
-        "es": "20 Gotas",
-        "fr": "20 Gouttes",
-        "de": "20 Tropfen",
-        "pt": "20 Gotas"
+        "tr": "25 Damla",
+        "en": "25 Drops",
+        "es": "25 Gotas",
+        "fr": "25 Gouttes",
+        "de": "25 Tropfen",
+        "pt": "25 Gotas",
+        "it": "25 gocce",
+        "ru": "25 капель",
+        "ar": "25 قطرة",
+        "hi": "25 बूँदें",
+        "ja": "25しずく",
+        "ko": "빗방울 25",
+        "zh": "25 雨滴"
       },
       "reward": {
-        "id": "reward-water-resource",
+        "id": "reward-water",
         "type": "standart",
         "category": "water",
-        "rewardCount": 20,
+        "rewardCount": 25,
         "assetName": "water_icon",
         "displayName": {
-          "tr": "20 Yağmur Damlası",
-          "en": "20 Rain Drops",
-          "es": "20 Gotas de Lluvia",
-          "fr": "20 Gouttes de Pluie",
-          "de": "20 Regentropfen",
-          "pt": "20 Gotas de Chuva"
+          "tr": "Yağmur Damlaları",
+          "en": "Rain Drops",
+          "es": "Gotas de Lluvia",
+          "fr": "Gouttes de Pluie",
+          "de": "Regentropfen",
+          "pt": "Gotas de Chuva",
+          "it": "Gocce di pioggia",
+          "ru": "Капли дождя",
+          "ar": "قطرات المطر",
+          "hi": "वर्षा बूँदें",
+          "ja": "雨のしずく",
+          "ko": "빗방울",
+          "zh": "雨滴"
         },
         "imageSource": "local",
         "localImageName": "water_icon"

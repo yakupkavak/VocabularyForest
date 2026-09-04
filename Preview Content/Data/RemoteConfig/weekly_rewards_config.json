@@ -1,0 +1,193 @@
+{
+  "id": "weekly_rewards_config_v4",
+  "items": [
+    {
+      "id": "weekly-day-1",
+      "day": 1,
+      "reward": {
+        "id": "reward-water",
+        "type": "standart",
+        "category": "water",
+        "rewardCount": 40,
+        "assetName": "water_icon",
+        "displayName": {
+          "tr": "Yağmur Damlası",
+          "en": "Rain Drops",
+          "es": "Gotas de Lluvia",
+          "fr": "Gouttes de Pluie",
+          "de": "Regentropfen",
+          "pt": "Gotas de Chuva",
+          "it": "Gocce di pioggia",
+          "ru": "Капли дождя",
+          "ar": "قطرات المطر",
+          "hi": "वर्षा बूँदें",
+          "ja": "雨のしずく",
+          "ko": "빗방울",
+          "zh": "雨滴"
+        },
+        "imageSource": "local",
+        "localImageName": "water_icon"
+      }
+    },
+    {
+      "id": "weekly-day-2",
+      "day": 2,
+      "reward": {
+        "id": "reward-chest-gold",
+        "type": "chest",
+        "category": "gold",
+        "rewardCount": 1,
+        "chestId": "chest-gold",
+        "displayName": {
+          "tr": "Altın Sandık",
+          "en": "Gold Chest",
+          "es": "Cofre de Oro",
+          "fr": "Coffre d'Or",
+          "de": "Goldtruhe",
+          "pt": "Baú de Ouro",
+          "it": "Scrigno d'oro",
+          "ru": "Золотой сундук",
+          "ar": "صندوق ذهبي",
+          "hi": "स्वर्ण संदूक",
+          "ja": "ゴールドチェスト",
+          "ko": "골드 상자",
+          "zh": "黄金宝箱"
+        }
+      }
+    },
+    {
+      "id": "weekly-day-3",
+      "day": 3,
+      "reward": {
+        "id": "reward-gold",
+        "type": "standart",
+        "category": "gold",
+        "rewardCount": 500,
+        "assetName": "gold_icon",
+        "displayName": {
+          "tr": "Altın",
+          "en": "Gold",
+          "es": "Oro",
+          "fr": "Or",
+          "de": "Gold",
+          "pt": "Ouro",
+          "it": "Oro",
+          "ru": "Золото",
+          "ar": "ذهب",
+          "hi": "स्वर्ण",
+          "ja": "ゴールド",
+          "ko": "골드",
+          "zh": "金币"
+        },
+        "imageSource": "local",
+        "localImageName": "gold_icon"
+      }
+    },
+    {
+      "id": "weekly-day-4",
+      "day": 4,
+      "reward": {
+        "id": "reward-chest-nature",
+        "type": "chest",
+        "category": "nature",
+        "rewardCount": 1,
+        "chestId": "chest-nature",
+        "displayName": {
+          "tr": "Doğa Sandığı",
+          "en": "Nature Chest",
+          "es": "Cofre de Naturaleza",
+          "fr": "Coffre Nature",
+          "de": "Naturtruhe",
+          "pt": "Baú da Natureza",
+          "it": "Scrigno della natura",
+          "ru": "Сундук природы",
+          "ar": "صندوق الطبيعة",
+          "hi": "प्रकृति संदूक",
+          "ja": "ネイチャーチェスト",
+          "ko": "자연 상자",
+          "zh": "自然宝箱"
+        }
+      }
+    },
+    {
+      "id": "weekly-day-5",
+      "day": 5,
+      "reward": {
+        "id": "reward-diamond",
+        "rewardCount": 15,
+        "type": "standart",
+        "category": "diamond",
+        "assetName": "diamond_icon",
+        "displayName": {
+          "tr": "Elmas",
+          "en": "Diamond",
+          "es": "Diamante",
+          "fr": "Diamant",
+          "de": "Diamant",
+          "pt": "Diamante",
+          "it": "Diamante",
+          "ru": "Алмаз",
+          "ar": "ألماسة",
+          "hi": "हीरा",
+          "ja": "ダイヤモンド",
+          "ko": "다이아몬드",
+          "zh": "钻石"
+        },
+        "imageSource": "local",
+        "localImageName": "diamond_icon"
+      }
+    },
+    {
+      "id": "weekly-day-6",
+      "day": 6,
+      "reward": {
+        "id": "reward-chest-diamond",
+        "rewardCount": 1,
+        "type": "chest",
+        "category": "diamond",
+        "displayName": {
+          "tr": "Elmas Sandık",
+          "en": "Diamond Chest",
+          "es": "Cofre de Diamante",
+          "fr": "Coffre Diamant",
+          "de": "Diamanttruhe",
+          "pt": "Baú de Diamante",
+          "it": "Scrigno di diamanti",
+          "ru": "Алмазный сундук",
+          "ar": "صندوق الألماس",
+          "hi": "हीरा संदूक",
+          "ja": "ダイヤチェスト",
+          "ko": "다이아몬드 상자",
+          "zh": "钻石宝箱"
+        },
+        "chestId": "chest-diamond"
+      }
+    },
+    {
+      "id": "weekly-day-7",
+      "day": 7,
+      "reward": {
+        "id": "reward-chest-antique",
+        "rewardCount": 1,
+        "type": "chest",
+        "category": "antique",
+        "displayName": {
+          "tr": "Antik Sandık",
+          "en": "Antique Chest",
+          "es": "Cofre Antiguo",
+          "fr": "Coffre Antique",
+          "de": "Antike Truhe",
+          "pt": "Baú Antigo",
+          "it": "Scrigno antico",
+          "ru": "Античный сундук",
+          "ar": "صندوق أثري",
+          "hi": "प्राचीन संदूक",
+          "ja": "アンティークチェスト",
+          "ko": "고대 상자",
+          "zh": "古董宝箱"
+        },
+        "chestId": "chest-antique"
+      }
+    }
+  ]
+}

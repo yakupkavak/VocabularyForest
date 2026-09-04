@@ -1,0 +1,18 @@
+{
+  "id": "game_economy_config_v7",
+  "season": "2026_s3",
+  "killCap": {
+    "minGoldPerKill": 40,
+    "maxGoldPerKill": 60,
+    "dailyKillCountCap": 15
+  },
+  "progressionTargets": {
+    "dailyActiveGoldTarget": 750,
+    "rainCost": 50,
+    "rainDecayPerHour": 3,
+    "dailyQuestCompletionRateForRain": 0.8
+  },
+  "battleContinue": {
+    "diamondCost": 25
+  }
+}
