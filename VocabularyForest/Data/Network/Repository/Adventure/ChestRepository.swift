@@ -165,40 +165,72 @@ extension ChestRepository: ChestRepositoryProtocol {
         }
         guard let economy = chestEconomy[chestId] else { throw ChestRepositoryError.invalidChestId }
 
-        var infoList: [ChestDropInfoModel] = []
-        
-        if let guaranteed = economy.guaranteedDrops {
-            for drop in guaranteed {
-                guard let reward = drop.reward, let id = reward.id else { throw ChestRepositoryError.decodingError }
-                let localReward = try await processAndGetLocalReward(from: reward, rewardCount: drop.minAmount ?? 1)
-                infoList.append(
-                    ChestDropInfoModel(
-                        id: id,
-                        reward: localReward,
-                        chancePercent: nil,
-                        minAmount: drop.minAmount ?? 1,
-                        maxAmount: drop.maxAmount ?? 1
-                    )
-                )
+        /// Every drop resolves its own poster and each poster that is not on
+        /// disk yet costs a separate download, so resolving them one after
+        /// another made the info popup wait for the whole chain. The group
+        /// overlaps those requests; the carried position restores the
+        /// guaranteed-then-random order that completion order would scramble.
+        var positionedDrops: [(position: Int, drop: ChestDropInfoModel)] = []
+
+        try await withThrowingTaskGroup(of: (Int, ChestDropInfoModel).self) { group in
+            var position = 0
+
+            if let guaranteed = economy.guaranteedDrops {
+                for drop in guaranteed {
+                    guard let reward = drop.reward, let id = reward.id else { throw ChestRepositoryError.decodingError }
+                    let minAmount = drop.minAmount ?? 1
+                    let maxAmount = drop.maxAmount ?? 1
+                    let dropPosition = position
+                    group.addTask { @MainActor in
+                        let localReward = try await self.processAndGetLocalReward(from: reward, rewardCount: minAmount)
+                        return (
+                            dropPosition,
+                            ChestDropInfoModel(
+                                id: id,
+                                reward: localReward,
+                                chancePercent: nil,
+                                minAmount: minAmount,
+                                maxAmount: maxAmount
+                            )
+                        )
+                    }
+                    position += 1
+                }
+            }
+
+            if let randomDrops = economy.randomDrops {
+                for drop in randomDrops {
+                    guard let reward = drop.reward, let id = reward.id else { throw ChestRepositoryError.decodingError }
+                    let minAmount = drop.minAmount ?? 1
+                    let maxAmount = drop.maxAmount ?? 1
+                    let chancePercent = drop.dropChance
+                    let dropPosition = position
+                    group.addTask { @MainActor in
+                        let localReward = try await self.processAndGetLocalReward(from: reward, rewardCount: minAmount)
+                        return (
+                            dropPosition,
+                            ChestDropInfoModel(
+                                id: id,
+                                reward: localReward,
+                                chancePercent: chancePercent,
+                                minAmount: minAmount,
+                                maxAmount: maxAmount
+                            )
+                        )
+                    }
+                    position += 1
+                }
+            }
+
+            for try await (dropPosition, drop) in group {
+                positionedDrops.append((position: dropPosition, drop: drop))
             }
         }
-        
-        if let randomDrops = economy.randomDrops {
-            for drop in randomDrops {
-                guard let reward = drop.reward, let id = reward.id else { throw ChestRepositoryError.decodingError }
-                let localReward = try await processAndGetLocalReward(from: reward, rewardCount: drop.minAmount ?? 1)
-                infoList.append(
-                    ChestDropInfoModel(
-                        id: id,
-                        reward: localReward,
-                        chancePercent: drop.dropChance,
-                        minAmount: drop.minAmount ?? 1,
-                        maxAmount: drop.maxAmount ?? 1
-                    )
-                )
-            }
-        }
-        
+
+        let infoList = positionedDrops
+            .sorted { $0.position < $1.position }
+            .map(\.drop)
+
         guard !infoList.isEmpty else { throw ChestRepositoryError.chestListEmpty }
         let info = ChestInfoModel(
             drops: infoList,
@@ -308,20 +340,35 @@ private extension ChestRepository {
         var guarantees: [ChestPityInfoModel] = []
         let tierConfigs: [(RewardTier, LocalChestPityTierModel)] = [(.s, pity.sTier), (.sPlus, pity.sPlusTier)]
         for (tier, config) in tierConfigs {
-            var rewards: [LocalRewardModel] = []
-            for rewardId in config.pool {
-                guard let remoteReward = catalogRewardsById[rewardId] else {
-                    logger.error("Pity pool reward could not be resolved for chest \(chest.id): \(rewardId)", category: .reward)
-                    continue
+            /// Pool entries download their posters as well, so they overlap for
+            /// the same reason the drop list does; the carried position restores
+            /// the pool's configured order.
+            var positionedRewards: [(position: Int, reward: LocalRewardModel)] = []
+            await withTaskGroup(of: (Int, LocalRewardModel?).self) { group in
+                for (position, rewardId) in config.pool.enumerated() {
+                    guard let remoteReward = catalogRewardsById[rewardId] else {
+                        logger.error("Pity pool reward could not be resolved for chest \(chest.id): \(rewardId)", category: .reward)
+                        continue
+                    }
+                    group.addTask { @MainActor in
+                        do {
+                            /// Info rows must list the promise even while an asset is not
+                            /// yet uploaded; the image view falls back to a placeholder.
+                            return (position, try await self.processAndGetLocalReward(from: remoteReward, rewardCount: 1, allowMissingAsset: true))
+                        } catch {
+                            self.logger.error("Pity pool reward processing failed for \(rewardId): \(error.localizedDescription)", category: .reward)
+                            return (position, nil)
+                        }
+                    }
                 }
-                do {
-                    /// Info rows must list the promise even while an asset is not
-                    /// yet uploaded; the image view falls back to a placeholder.
-                    rewards.append(try await processAndGetLocalReward(from: remoteReward, rewardCount: 1, allowMissingAsset: true))
-                } catch {
-                    logger.error("Pity pool reward processing failed for \(rewardId): \(error.localizedDescription)", category: .reward)
+                for await (position, reward) in group {
+                    guard let reward else { continue }
+                    positionedRewards.append((position: position, reward: reward))
                 }
             }
+            let rewards = positionedRewards
+                .sorted { $0.position < $1.position }
+                .map(\.reward)
             if !rewards.isEmpty {
                 guarantees.append(ChestPityInfoModel(tier: tier, threshold: config.threshold, rewards: rewards))
             }
