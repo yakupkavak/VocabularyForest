@@ -7,15 +7,6 @@
 
 import SwiftUI
 
-// MARK: - CONSTANTS
-
-private extension MarketUI {
-    enum Constants {
-        /// The bundle shelf renders right below this section (plan: "Sandıklar → Hazır Paketler")
-        static let chestsSectionId = "market-section-chests"
-    }
-}
-
 // MARK: - CARD STYLE
 
 /// Maps the reward content to a vivid color palette per category
@@ -98,7 +89,8 @@ struct MarketUI: View {
     /// Once fetched, reopening the same chest's info shows instantly.
     @State private var chestInfoCache: [String: ChestInfoModel] = [:]
     @State private var isLoadingInfo = false
-    @State private var isShowingPackages = false
+    /// Currency whose top-up packs are open in the popup; nil hides it
+    @State private var packagesCurrency: MarketCurrency?
     
     // MARK: - UI
     
@@ -127,7 +119,8 @@ struct MarketUI: View {
                         }
                         
                         LazyVStack(alignment: .leading, spacing: width * 0.05) {
-                            if shouldLeadWithPackages, let packages {
+                            /// Paid bundles lead the market so they are visible without scrolling
+                            if let packages {
                                 packagesSectionView(section: packages, cardWidth: cardWidth, width: width, horizontalPadding: horizontalPadding)
                             }
                             ForEach(screenModel.sections) { section in
@@ -137,9 +130,6 @@ struct MarketUI: View {
                                     width: width,
                                     horizontalPadding: horizontalPadding
                                 )
-                                if section.id == Constants.chestsSectionId, let packages {
-                                    packagesSectionView(section: packages, cardWidth: cardWidth, width: width, horizontalPadding: horizontalPadding)
-                                }
                             }
                         }
                     }
@@ -152,9 +142,14 @@ struct MarketUI: View {
                         .zIndex(2)
                 }
 
-                if isShowingPackages, let packages {
-                    packagesOverlay(section: packages, width: width, height: height)
-                        .zIndex(2)
+                if let packagesCurrency, let packages {
+                    packagesOverlay(
+                        currency: packagesCurrency,
+                        items: packages.packages(for: packagesCurrency),
+                        width: width,
+                        height: height
+                    )
+                    .zIndex(2)
                 }
             }
         }
@@ -232,7 +227,7 @@ private extension MarketUI {
         Button {
             guard packages != nil else { return }
             withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
-                isShowingPackages = true
+                packagesCurrency = currency
             }
         } label: {
             HStack(spacing: width * 0.015) {
@@ -268,7 +263,7 @@ private extension MarketUI {
             ),
             "\(amount)"
         ))
-        .accessibilityHint(packages != nil ? String(localized: "a11y_open_packages") : "")
+        .accessibilityHint(packages != nil ? currency.packagesTitle : "")
     }
     
     func errorBanner(message: String, width: CGFloat) -> some View {
@@ -334,12 +329,6 @@ private extension MarketUI {
         }
     }
     
-    /// Packages belong under the chest shelf; when the config carries no chest
-    /// section they open the market instead of disappearing.
-    var shouldLeadWithPackages: Bool {
-        packages != nil && !screenModel.sections.contains { $0.id == Constants.chestsSectionId }
-    }
-
     func packagesSectionView(section: MarketPackageSectionModel, cardWidth: CGFloat, width: CGFloat, horizontalPadding: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: width * 0.025) {
             ZStack {
@@ -418,6 +407,19 @@ private extension MarketUI {
     }
 }
 
+// MARK: - CURRENCY TITLES
+
+private extension MarketCurrency {
+    var packagesTitle: String {
+        switch self {
+        case .gold:
+            String(localized: "market_packages_gold")
+        case .diamond:
+            String(localized: "market_packages_diamond")
+        }
+    }
+}
+
 // MARK: - CHEST INFO OVERLAY
 
 private extension MarketUI {
@@ -448,8 +450,8 @@ private extension MarketUI {
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: chestInfo)
     }
 
-    /// Currency bundles popup opened from the "+" on the balance badges
-    func packagesOverlay(section: MarketPackageSectionModel, width: CGFloat, height: CGFloat) -> some View {
+    /// Top-up packs popup opened from the "+" on a balance badge
+    func packagesOverlay(currency: MarketCurrency, items: [MarketPackageModel], width: CGFloat, height: CGFloat) -> some View {
         ZStack {
             Color.black.opacity(0.65)
                 .ignoresSafeArea()
@@ -465,7 +467,7 @@ private extension MarketUI {
                         .frame(height: width * 0.12)
                         .a11yDecorative()
 
-                    Text(section.title)
+                    Text(currency.packagesTitle)
                         .scaledFont(size: width * 0.048, weight: .heavy, design: .rounded)
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.5), radius: 2, x: 0, y: 2)
@@ -474,7 +476,7 @@ private extension MarketUI {
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: width * 0.03) {
-                        ForEach(section.items) { package in
+                        ForEach(items) { package in
                             MarketPackageCard(
                                 package: package,
                                 cardWidth: min(width * 0.34, 160),
@@ -521,7 +523,7 @@ private extension MarketUI {
 
     func dismissPackages() {
         withAnimation(.easeOut(duration: 0.2)) {
-            isShowingPackages = false
+            packagesCurrency = nil
         }
     }
 }

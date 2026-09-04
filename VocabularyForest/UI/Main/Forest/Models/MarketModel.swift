@@ -79,3 +79,38 @@ struct MarketPackageSectionModel: Hashable {
     let title: String
     let items: [MarketPackageModel]
 }
+
+// MARK: - CURRENCY PACKAGES
+
+extension MarketCurrency {
+    /// Reward categories that top up a balance; other categories are not currencies
+    init?(category: QuestRewardModel) {
+        switch category {
+        case .gold:
+            self = .gold
+        case .diamond:
+            self = .diamond
+        case .animal, .plant, .water, .sculpture:
+            return nil
+        }
+    }
+}
+
+extension MarketPackageModel {
+    /// True when every item in the bundle is the given currency (pure top-up pack)
+    func grantsOnly(_ currency: MarketCurrency) -> Bool {
+        !contents.isEmpty && contents.allSatisfy { reward in
+            guard case .standart(let model) = reward.reward else { return false }
+            return MarketCurrency(category: model.category) == currency
+        }
+    }
+}
+
+extension MarketPackageSectionModel {
+    /// Packs offered from the "+" on a balance badge; falls back to the whole
+    /// shelf when the config carries no pure pack for that currency.
+    func packages(for currency: MarketCurrency) -> [MarketPackageModel] {
+        let pure = items.filter { $0.grantsOnly(currency) }
+        return pure.isEmpty ? items : pure
+    }
+}
