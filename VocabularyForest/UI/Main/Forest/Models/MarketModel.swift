@@ -106,7 +106,24 @@ extension MarketPackageModel {
     }
 }
 
+extension MarketPackageModel {
+    /// True for a pure gold or diamond top-up pack (no mixed contents)
+    var isCurrencyPack: Bool {
+        grantsOnly(.gold) || grantsOnly(.diamond)
+    }
+}
+
 extension MarketPackageSectionModel {
+    /// Mixed packs shown on the "Bundles" shelf
+    var bundles: [MarketPackageModel] {
+        items.filter { !$0.isCurrencyPack }
+    }
+
+    /// Pure gold/diamond packs shown on the "Resources" shelf below the bundles
+    var currencyPacks: [MarketPackageModel] {
+        items.filter(\.isCurrencyPack)
+    }
+
     /// Packs offered from the "+" on a balance badge; falls back to the whole
     /// shelf when the config carries no pure pack for that currency.
     func packages(for currency: MarketCurrency) -> [MarketPackageModel] {

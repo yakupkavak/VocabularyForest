@@ -119,9 +119,17 @@ struct MarketUI: View {
                         }
                         
                         LazyVStack(alignment: .leading, spacing: width * 0.05) {
-                            /// Paid bundles lead the market so they are visible without scrolling
+                            /// Paid bundles lead the market so they are visible without scrolling;
+                            /// pure gold/diamond packs get their own "Resources" shelf right below
                             if let packages {
-                                packagesSectionView(section: packages, cardWidth: cardWidth, width: width, horizontalPadding: horizontalPadding)
+                                let bundles = packages.bundles
+                                if !bundles.isEmpty {
+                                    packagesSectionView(title: packages.title, items: bundles, cardWidth: cardWidth, width: width, horizontalPadding: horizontalPadding)
+                                }
+                                let currencyPacks = packages.currencyPacks
+                                if !currencyPacks.isEmpty {
+                                    packagesSectionView(title: String(localized: "market_packages_sources"), items: currencyPacks, cardWidth: cardWidth, width: width, horizontalPadding: horizontalPadding)
+                                }
                             }
                             ForEach(screenModel.sections) { section in
                                 sectionView(
@@ -329,7 +337,7 @@ private extension MarketUI {
         }
     }
     
-    func packagesSectionView(section: MarketPackageSectionModel, cardWidth: CGFloat, width: CGFloat, horizontalPadding: CGFloat) -> some View {
+    func packagesSectionView(title: String, items: [MarketPackageModel], cardWidth: CGFloat, width: CGFloat, horizontalPadding: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: width * 0.025) {
             ZStack {
                 Image("title_header")
@@ -338,7 +346,7 @@ private extension MarketUI {
                     .frame(height: width * 0.1)
                     .a11yDecorative()
 
-                Text(section.title)
+                Text(title)
                     .scaledFont(size: width * 0.042, weight: .bold, design: .rounded)
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.45), radius: 1, x: 0, y: 1)
@@ -347,7 +355,7 @@ private extension MarketUI {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: width * 0.03) {
-                    ForEach(section.items) { package in
+                    ForEach(items) { package in
                         MarketPackageCard(
                             package: package,
                             cardWidth: cardWidth,
@@ -474,12 +482,21 @@ private extension MarketUI {
                 }
                 .padding(.top, 18)
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: width * 0.03) {
+                /// Stacked rows so the popup reads top-to-bottom. The list is sized
+                /// to its content and capped so the whole popup stays within 70% of
+                /// the screen; beyond that it scrolls inside the popup.
+                let rowSpacing = width * 0.03
+                let listPadding: CGFloat = 14
+                let contentHeight = CGFloat(items.count) * MarketPackageRowCard.rowHeight
+                    + CGFloat(max(items.count - 1, 0)) * rowSpacing
+                    + listPadding * 2
+                let headerHeight = width * 0.12 + 18
+                let listHeight = min(contentHeight, height * 0.7 - headerHeight)
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: rowSpacing) {
                         ForEach(items) { package in
-                            MarketPackageCard(
+                            MarketPackageRowCard(
                                 package: package,
-                                cardWidth: min(width * 0.34, 160),
                                 onPurchase: { package in
                                     dismissPackages()
                                     onPackagePurchase(package)
@@ -487,9 +504,10 @@ private extension MarketUI {
                             )
                         }
                     }
-                    .padding(.vertical, 14)
+                    .padding(.vertical, listPadding)
                     .padding(.horizontal, 16)
                 }
+                .frame(height: listHeight)
             }
             .frame(maxWidth: min(width * 0.9, 460))
             .background(Color(red: 0.13, green: 0.3, blue: 0.2))
@@ -1161,21 +1179,30 @@ struct MarketPackageCard: View {
         )
     }
 
-    /// Compact "icon xN" rows so the whole bundle is readable at a glance
+    /// Compact "icon xN" rows so the whole bundle is readable at a glance.
+    /// Always reserves three rows so a one-item pack sits level with a three-item bundle.
     private var contentsSummary: some View {
-        VStack(alignment: .leading, spacing: cardWidth * 0.02) {
-            ForEach(Array(package.contents.prefix(3).enumerated()), id: \.offset) { _, content in
+        let rowHeight = cardWidth * 0.11
+        let rowSpacing = cardWidth * 0.02
+        let maxRows = 3
+        return VStack(alignment: .leading, spacing: rowSpacing) {
+            ForEach(Array(package.contents.prefix(maxRows).enumerated()), id: \.offset) { _, content in
                 HStack(spacing: cardWidth * 0.03) {
                     RewardImageView(asset: content.reward.posterImage)
                         .scaledToFit()
-                        .frame(width: cardWidth * 0.11, height: cardWidth * 0.11)
+                        .frame(width: rowHeight, height: rowHeight)
                     Text("x\(content.rewardCount)")
                         .scaledFont(size: cardWidth * 0.08, weight: .bold, design: .rounded)
                         .foregroundStyle(.white)
                 }
+                .frame(height: rowHeight)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(
+            maxWidth: .infinity,
+            minHeight: rowHeight * CGFloat(maxRows) + rowSpacing * CGFloat(maxRows - 1),
+            alignment: .topLeading
+        )
     }
 
     private var priceTag: some View {
@@ -1192,6 +1219,123 @@ struct MarketPackageCard: View {
                 Capsule()
                     .stroke(Color.white.opacity(0.35), lineWidth: 1)
             )
+    }
+}
+
+// MARK: - MARKET PACKAGE ROW CARD
+
+/// Wide horizontal variant of the package card used in the stacked top-up
+/// popup: image on the left, name and contents in the middle, price on the right.
+struct MarketPackageRowCard: View {
+
+    let package: MarketPackageModel
+    let onPurchase: (MarketPackageModel) -> Void
+
+    static let rowHeight: CGFloat = 92
+    private var rowHeight: CGFloat { Self.rowHeight }
+    private let cornerRadius: CGFloat = 16
+
+    private var primaryContent: LocalRewardModel? {
+        package.contents.first
+    }
+
+    var body: some View {
+        Button {
+            onPurchase(package)
+        } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(
+                            RadialGradient(
+                                colors: [Color.white.opacity(0.45), Color.white.opacity(0.1)],
+                                center: .center,
+                                startRadius: 4,
+                                endRadius: 40
+                            )
+                        )
+
+                    if let primaryContent {
+                        RewardImageView(asset: primaryContent.reward.posterImage)
+                            .scaledToFit()
+                            .padding(6)
+                            .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
+                    }
+                }
+                .frame(width: rowHeight - 24, height: rowHeight - 24)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(package.displayName)
+                        .scaledFont(size: 15, weight: .bold, design: .rounded)
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.4), radius: 1, x: 0, y: 1)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
+
+                    HStack(spacing: 10) {
+                        ForEach(Array(package.contents.prefix(3).enumerated()), id: \.offset) { _, content in
+                            HStack(spacing: 4) {
+                                RewardImageView(asset: content.reward.posterImage)
+                                    .scaledToFit()
+                                    .frame(width: 16, height: 16)
+                                Text("x\(content.rewardCount)")
+                                    .scaledFont(size: 13, weight: .bold, design: .rounded)
+                                    .foregroundStyle(.white)
+                            }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text(package.displayPrice)
+                    .scaledFont(size: 15, weight: .black, design: .rounded)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 14)
+                    .background(Color.black.opacity(0.35))
+                    .clipShape(Capsule())
+                    .overlay(
+                        Capsule()
+                            .stroke(Color.white.opacity(0.35), lineWidth: 1)
+                    )
+                    .frame(minWidth: 80)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity)
+            .frame(height: rowHeight)
+            .background(
+                LinearGradient(
+                    colors: [.tierS, .premiumAmber],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .cornerRadius(cornerRadius)
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .stroke(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.85), Color.white.opacity(0.3)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 2
+                    )
+            )
+            .shadow(color: Color.tierS.opacity(0.55), radius: 8, x: 0, y: 4)
+        }
+        .buttonStyle(ScaleButtonStyle())
+        .a11yTapButton(
+            String(
+                format: NSLocalizedString("a11y_package_item", comment: ""),
+                package.displayName,
+                package.displayPrice
+            ),
+            hint: String(localized: "a11y_buy_hint"),
+            inputLabels: [package.displayName]
+        )
     }
 }
 
