@@ -119,8 +119,8 @@ private extension OnboardingUI {
                         .frame(width: currentPage == index ? 24 : 16)
                         .animation(.spring(response: 0.5, dampingFraction: 0.85), value: currentPage)
                         .onTapGesture { jumpToPage(index) }
-                        // Each dot is its own VoiceOver button so assistive users can move
-                        // between pages now that the "next" button is gone.
+                        // Each dot is its own VoiceOver button, so assistive users can jump
+                        // straight to a page instead of stepping through with "next".
                         .a11yTapButton(
                             String(format: NSLocalizedString("a11y_go_to_page", comment: ""), index + 1),
                             isSelected: currentPage == index
@@ -130,17 +130,28 @@ private extension OnboardingUI {
 
             Spacer()
             
-            // Only the last page shows a button; earlier pages advance with the drag dot.
-            if currentPage == dotCount - 1 {
-                Button {
+            Button {
+                if currentPage == dotCount - 1 {
                     openApp()
-                } label: {
+                } else {
+                    nextPage()
+                }
+            } label: {
+                if currentPage == dotCount - 1 {
                     Text("Başla")
                         .foregroundStyle(.white)
                         .scaledFont(size: 24)
                         .padding(.vertical, 8)
                         .padding(.horizontal, 8)
                         .background(.brown.opacity(0.5))
+                        .borderRadius(borderColor: .white)
+                } else {
+                    Text("Diğer")
+                        .foregroundStyle(.white)
+                        .scaledFont(size: 24)
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 8)
+                        .background(.white.opacity(0.2))
                         .borderRadius(borderColor: .white)
                 }
             }
@@ -228,7 +239,7 @@ private extension OnboardingUI {
         // `position` resolves its x against the layout direction; pinning it to LTR keeps the
         // handle on the edge `handleCenterX` names, so it can never drift away from the curve.
         .environment(\.layoutDirection, .leftToRight)
-        // Hidden from VoiceOver: the page dots are accessible buttons and cover navigation.
+        // Purely decorative swipe affordance; the "next" button and the page dots cover navigation.
         .accessibilityHidden(true)
     }
 }
@@ -257,6 +268,30 @@ private extension OnboardingUI {
             width: layoutDirection == .rightToLeft ? -translation.width : translation.width,
             height: translation.height
         )
+    }
+
+    /// Steps to the following page with the same wave animation the drag gesture plays.
+    private func nextPage() {
+        guard models.indices.contains(fakeIndex) else { return }
+        withAnimation(.spring()) {
+            models[fakeIndex].offSet.width = offscreenWidth
+            fakeIndex += 1
+
+            let realCount = max(models.count - 2, 1)
+            currentPage = (currentPage + 1) % realCount
+
+            let idx = fakeIndex
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                if idx == models.count - 2, models.count > 2 {
+                    for i in 0..<(models.count - 2) {
+                        models[i].offSet = .zero
+                    }
+                    fakeIndex = 0
+                } else if models.indices.contains(idx) {
+                    models[idx].offSet = .zero
+                }
+            }
+        }
     }
 
     /// Jumps straight to the tapped page. Only `models[fakeIndex]` and the page behind it are
