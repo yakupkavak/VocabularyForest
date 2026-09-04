@@ -57,6 +57,9 @@ struct ChestPityProgressModel: Hashable {
     var remainingOpensToNextGuarantee: Int {
         min(sThreshold - sCycleCount, sPlusThreshold - sPlusCycleCount)
     }
+
+    /// Hidden layout stand-in so a barless card keeps the bar's height
+    static let placeholder = ChestPityProgressModel(openCount: 0, sThreshold: 10, sPlusThreshold: 50)
 }
 
 /// Result of registering one chest open against the pity system.

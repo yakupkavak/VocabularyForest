@@ -307,6 +307,9 @@ private extension MarketUI {
             /// Any capped item makes every sibling reserve the tag row so the
             /// cards of one shelf stay the same height (e.g. gold vs diamond)
             let sectionHasWeeklyCap = section.items.contains { $0.weeklyPurchaseLimit != nil }
+            /// Same rule for the pity bar: a chest without counters (or one whose
+            /// counters have not synced) must not shrink and clip its siblings
+            let sectionHasPityBar = section.items.contains { chestPityProgress(item: $0) != nil }
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: width * 0.03) {
                     ForEach(section.items) { item in
@@ -320,7 +323,8 @@ private extension MarketUI {
                             },
                             pityProgressModel: chestPityProgress(item: item),
                             weeklyRemaining: weeklyRemaining(item),
-                            reservesWeeklySlot: sectionHasWeeklyCap
+                            reservesWeeklySlot: sectionHasWeeklyCap,
+                            reservesPitySlot: sectionHasPityBar
                         )
                     }
                 }
@@ -805,6 +809,9 @@ struct MarketItemCard: View {
     var weeklyRemaining: Int? = nil
     /// Keeps uncapped cards the same height as capped siblings in one shelf
     var reservesWeeklySlot: Bool = false
+    /// Same for the pity bar: the lazy shelf measures its height from the
+    /// first visible card, so a barless card would clip every card with one
+    var reservesPitySlot: Bool = false
 
     private var style: MarketCardStyle {
         MarketCardStyle(reward: item.reward)
@@ -873,12 +880,26 @@ struct MarketItemCard: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.5)
-                    .frame(height: cardWidth * 0.26)
+                    .frame(height: cardWidth * 0.2)
                 
-                priceTag
-
                 if let pityProgressModel {
-                    pityBar(progress: pityProgressModel)
+                    VStack(spacing: cardWidth * 0.06) {
+                        priceTag
+                        pityBar(progress: pityProgressModel)
+                    }
+                } else if reservesPitySlot {
+                    /// Same footprint as a barred sibling, with the price
+                    /// centred in it instead of leaving a gap underneath
+                    ZStack {
+                        VStack(spacing: cardWidth * 0.06) {
+                            priceTag
+                            pityBar(progress: .placeholder)
+                        }
+                        .hidden()
+                        priceTag
+                    }
+                } else {
+                    priceTag
                 }
 
                 if let weeklyRemaining, let limit = item.weeklyPurchaseLimit {
