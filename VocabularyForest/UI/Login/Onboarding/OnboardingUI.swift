@@ -146,7 +146,7 @@ private extension OnboardingUI {
                         .background(.brown.opacity(0.5))
                         .borderRadius(borderColor: .white)
                 } else {
-                    Text("Diğer")
+                    Text(String(localized: "İleri"))
                         .foregroundStyle(.white)
                         .scaledFont(size: 24)
                         .padding(.vertical, 8)
