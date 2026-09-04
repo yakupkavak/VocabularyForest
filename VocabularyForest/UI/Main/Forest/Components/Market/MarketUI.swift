@@ -890,6 +890,11 @@ struct MarketItemCard: View {
             }
             .padding(cardWidth * 0.08)
             .frame(width: cardWidth)
+            /// Optional rows differ per item — a chest whose pity counters have
+            /// not synced yet draws no bar — so cards in one shelf would end up
+            /// different heights and the row would centre them against each
+            /// other. Matching the tallest sibling keeps them aligned.
+            .frame(maxHeight: .infinity, alignment: .top)
             .background(
                 LinearGradient(
                     colors: style.gradientColors,
