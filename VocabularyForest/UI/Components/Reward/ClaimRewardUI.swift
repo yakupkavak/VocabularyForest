@@ -85,6 +85,10 @@ private extension ClaimRewardUI {
                 .zIndex(3)
             }
         }
+        // The S+ layer is wider than the screen; without a fixed frame it would
+        // inflate the ZStack past the GeometryReader bounds and shift the whole
+        // reward + claim button off-center.
+        .frame(width: size.width, height: size.height)
     }
 
     /// Full-screen radial burst behind the reward for S/S+ celebration moments.
