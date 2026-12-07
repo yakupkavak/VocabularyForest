@@ -289,9 +289,11 @@ private extension BattleUI {
                 diamondCost: viewModel.continueDiamondCost,
                 audioService: viewModel.audioService,
                 onConfirm: {
-                    viewModel.continueWithAd { rewarded in
-                        guard !rewarded else { return }
-                        presentToast(ToastValue(message: String(localized: "ad_not_available_toast")))
+                    PopupManager.shared.runAfterAgeGate {
+                        viewModel.continueWithAd { rewarded in
+                            guard !rewarded else { return }
+                            presentToast(ToastValue(message: String(localized: "ad_not_available_toast")))
+                        }
                     }
                 },
                 onDiamondContinue: {

@@ -116,8 +116,10 @@ extension BookcasePacketsUI {
                                         titleText: String(localized: "Download Vocabulary"),
                                         descriptionText: String(localized: "You can download a vocabulary by watching a video. Would you like to watch a video?"),
                                         onConfirm: {
-                                            guard let rootVC = Self.activeRootViewController else { return }
-                                            viewModel.showAdAndDownload(from: rootVC, library: library)
+                                            PopupManager.shared.runAfterAgeGate {
+                                                guard let rootVC = Self.activeRootViewController else { return }
+                                                viewModel.showAdAndDownload(from: rootVC, library: library)
+                                            }
                                         },
                                         onClose: { PopupManager.shared.dismiss() },
                                         confirmText: String(localized: "Watch the Video"))

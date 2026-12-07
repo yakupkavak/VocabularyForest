@@ -85,6 +85,10 @@ private extension VocabularyForestApp {
                 analyticsService.log(.attPromptResult(status: status.analyticsStatus))
             }
             DispatchQueue.main.async {
+                // Families policy: requests are child-directed until the age popup says otherwise,
+                // so the configuration must be in place before the SDK sends its first request.
+                DC.shared.resolve(type: .singleInstance, for: AgeGateServiceProtocol.self)
+                    .applyAdRequestConfiguration()
                 MobileAds.shared.start(completionHandler: nil)
             }
         }

@@ -62,6 +62,7 @@ enum AppDependencyConfigurer {
         let cloudRestorePromptService = CloudRestorePromptService(authManager: authManager, syncManager: cloudSyncManager, forestManager: forestData, assetHydrationService: rewardAssetHydrationService, analyticsService: analyticsService)
         let gameManager = GameManager()
         let rewardedAdService = AdMobRewardedAdService()
+        let ageGateService = AgeGateService()
         let forestAdventure = ForestAdventureService(forestManager: forestData, playerManager: playerDataManager, coreData: coreData, remoteConfig: remoteConfigRepository, documentRepository: documentRepository, rewardRepository: rewardRepository, questService: questService, dailySpinService: dailySpinService, weeklyRewardService: weeklyRewardService, adventureRoadService: adventureRoadService, marketService: marketService, packageService: packageService, chestService: chestRepository, gameManager: gameManager, analyticsService: analyticsService)
         coreData.notificationManager = notificationManager
         cloudSyncManager.dataManager = forestData
@@ -84,6 +85,7 @@ enum AppDependencyConfigurer {
         DC.shared.register(type: .singleInstance(remoteConfigRepository), for: RemoteConfigRepositoryProtocol.self)
         DC.shared.register(type: .singleInstance(gameManager), for: GameManagerProtocol.self)
         DC.shared.register(type: .singleInstance(rewardedAdService), for: RewardedAdServiceProtocol.self)
+        DC.shared.register(type: .singleInstance(ageGateService), for: AgeGateServiceProtocol.self)
         DC.shared.register(type: .singleInstance(documentRepository), for: DocumentaryRepositoryProtocol.self)
         DC.shared.register(type: .singleInstance(offlineAssetManager), for: OfflineAssetManagerProtocol.self)
         DC.shared.register(type: .singleInstance(chestRepository), for: ChestRepositoryProtocol.self)

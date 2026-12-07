@@ -31,8 +31,10 @@ struct LibraryPopUp: View{
             }
             HStack(alignment: .center) {
                 Button {
-                    onConfirm()
+                    // Close first: onConfirm may open the next popup (the age popup), which a
+                    // dismiss issued after it would hide again.
                     onClose()
+                    onConfirm()
                 } label: {
                     HStack {
                         Image("watch_icon")
