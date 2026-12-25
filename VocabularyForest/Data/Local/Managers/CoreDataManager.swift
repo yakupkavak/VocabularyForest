@@ -402,12 +402,16 @@ extension CoreDataManager {
         return context.performAndWait {
             let idRequest = NSFetchRequest<NSManagedObjectID>(entityName: CoreDataConstant.bookEntityName)
             idRequest.resultType = .managedObjectIDResultType
-            idRequest.predicate = predicate
+            // Early versions deleted a bookcase without its words; those leftovers cannot be asked
+            idRequest.predicate = NSCompoundPredicate(
+                andPredicateWithSubpredicates: [predicate, NSPredicate(format: "bookcase != nil")]
+            )
             do {
                 let pickedIDs = Array(try context.fetch(idRequest).shuffled().prefix(limit))
                 let request = NSFetchRequest<Book>(entityName: CoreDataConstant.bookEntityName)
                 request.predicate = NSPredicate(format: "SELF IN %@", pickedIDs)
-                return try context.fetch(request).map { try $0.safeObject(context: context) }
+                // One damaged record is skipped rather than failing the whole game
+                return try context.fetch(request).compactMap { try? $0.safeObject(context: context) }
             } catch {
                 logger.error("Random books fetch failed: \(error.localizedDescription)", category: .data)
                 return nil
