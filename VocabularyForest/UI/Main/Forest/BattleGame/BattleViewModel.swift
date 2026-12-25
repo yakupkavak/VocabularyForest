@@ -219,16 +219,11 @@ private extension BattleViewModel {
             bookcaseDict[bookcase.id] = bookcase
         }
         
-        for book in shortBooks.shuffled().prefix(bookCount){
-            let answer = book.learningWord
-            let answerBookcase = bookcaseDict[book.bookcaseId]
-            let randomBooks = Array(books.filter { (indexBook: BookModel) -> Bool in
-                let indexBookcase = bookcaseDict[indexBook.bookcaseId]
-                
-                return indexBook != book &&
-                       indexBookcase?.learningLanguage == answerBookcase?.learningLanguage &&
-                       indexBook.meaningWord != book.meaningWord
-            }.shuffled().prefix(3))
+        let questionBooks = pickQuestionBooks(from: shortBooks, count: bookCount)
+        var answerDeck = makeAnswerDeck(books: books, questionBooks: questionBooks)
+        
+        for book in questionBooks {
+            let wrongAnswers = drawWrongAnswers(for: book, from: &answerDeck, bookcases: bookcaseDict)
             
             let formatString = NSLocalizedString("quiz_question_format", comment: "Learning vocabulary question title")
             let finalQuestionText = String(format: formatString, book.learningWord.firstUppercased)
@@ -237,9 +232,9 @@ private extension BattleViewModel {
                 questionTitle: finalQuestionText,
                 answers: [
                     AnswerModel(book: book, answer: book.meaningWord, isTrue: true),
-                    AnswerModel(book: nil, answer: randomBooks[safe: 0]?.meaningWord ?? "Agile", isTrue: false),
-                    AnswerModel(book: nil, answer: randomBooks[safe: 1]?.meaningWord ?? "Player", isTrue: false),
-                    AnswerModel(book: nil, answer: randomBooks[safe: 2]?.meaningWord ?? "Who", isTrue: false),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 0] ?? "Agile", isTrue: false),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 1] ?? "Player", isTrue: false),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 2] ?? "Who", isTrue: false),
                 ].shuffled(), partOfSpeech: book.partOfSpeech,
                 questionNumber: questionNumber,
                 description: book.learningWord,
@@ -264,14 +259,12 @@ private extension BattleViewModel {
             bookcaseDict[bookcase.id] = bookcase
         }
         
-        for book in longBooks.shuffled().prefix(bookCount) {
+        let questionBooks = pickQuestionBooks(from: longBooks, count: bookCount)
+        var answerDeck = makeAnswerDeck(books: books, questionBooks: questionBooks)
+        
+        for book in questionBooks {
             let answer = book.learningWord
-            let answerBookcase = bookcaseDict[book.bookcaseId]
-            
-            let randomBooks = Array(books.filter { (indexBook: BookModel) -> Bool in
-                let indexBookcase = bookcaseDict[indexBook.bookcaseId]
-                return indexBook != book && indexBookcase?.learningLanguage == answerBookcase?.learningLanguage && indexBook.meaningWord != book.meaningWord
-            }).shuffled().prefix(3)
+            let wrongAnswers = drawWrongAnswers(for: book, from: &answerDeck, bookcases: bookcaseDict)
             
             let formatString = NSLocalizedString("quiz_question_format", comment: "Learning vocabulary question title")
             let finalQuestionText = String(format: formatString, answer)
@@ -279,9 +272,9 @@ private extension BattleViewModel {
                 questionTitle: finalQuestionText,
                 answers: [
                     AnswerModel(book: book, answer: book.meaningWord, isTrue: true),
-                    AnswerModel(book: nil, answer: randomBooks[safe: 0]?.meaningWord ?? "Agile", isTrue: false),
-                    AnswerModel(book: nil, answer: randomBooks[safe: 1]?.meaningWord ?? "Player", isTrue: false),
-                    AnswerModel(book: nil, answer: randomBooks[safe: 2]?.meaningWord ?? "Who", isTrue: false),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 0] ?? "Agile", isTrue: false),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 1] ?? "Player", isTrue: false),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 2] ?? "Who", isTrue: false),
                 ].shuffled(), partOfSpeech: book.partOfSpeech,
                 questionNumber: questionNumber,
                 description: nil,
@@ -291,6 +284,58 @@ private extension BattleViewModel {
             answerBooks.append(book)
             questionNumber += 1
         }
+    }
+    
+    /// Copies of a word (such as the ones added to another bookcase after a game) go last, so no
+    /// word is asked twice while there is still a different one to ask.
+    func pickQuestionBooks(from books: [BookModel], count: Int) -> [BookModel] {
+        var askedWords: Set<String> = []
+        var distinctBooks: [BookModel] = []
+        var copies: [BookModel] = []
+        for book in books.shuffled() {
+            if askedWords.insert(normalized(book.learningWord)).inserted {
+                distinctBooks.append(book)
+            } else {
+                copies.append(book)
+            }
+        }
+        return Array((distinctBooks + copies).prefix(count))
+    }
+    
+    /// Words that are not asked in this game come first, so a wrong answer rarely gives away
+    /// the answer of another question.
+    func makeAnswerDeck(books: [BookModel], questionBooks: [BookModel]) -> [BookModel] {
+        let questionIds = Set(questionBooks.map(\.id))
+        return books.filter { !questionIds.contains($0.id) }.shuffled() + questionBooks.shuffled()
+    }
+    
+    /// Drawn words go to the bottom of the deck, so an option only comes back after the others
+    /// have been shown. A question never lists the same meaning twice.
+    func drawWrongAnswers(for book: BookModel, from deck: inout [BookModel], bookcases: [UUID: BookcaseModel]) -> [String] {
+        let answerBookcase = bookcases[book.bookcaseId]
+        let word = normalized(book.learningWord)
+        var usedMeanings: Set<String> = [normalized(book.meaningWord)]
+        var drawnBooks: [BookModel] = []
+        
+        for candidate in deck where drawnBooks.count < Constants.answersPerQuestion - 1 {
+            let bookcase = bookcases[candidate.bookcaseId]
+            guard bookcase?.learningLanguage == answerBookcase?.learningLanguage,
+                  bookcase?.meaningLanguage == answerBookcase?.meaningLanguage,
+                  normalized(candidate.learningWord) != word,
+                  usedMeanings.insert(normalized(candidate.meaningWord)).inserted
+            else { continue }
+            drawnBooks.append(candidate)
+        }
+        
+        let drawnIds = Set(drawnBooks.map(\.id))
+        deck.removeAll { drawnIds.contains($0.id) }
+        deck += drawnBooks
+        return drawnBooks.map(\.meaningWord)
+    }
+    
+    /// Options are shown capitalized, so "happy" and "Happy" count as the same one.
+    func normalized(_ text: String) -> String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
     
     func gameOver() {
