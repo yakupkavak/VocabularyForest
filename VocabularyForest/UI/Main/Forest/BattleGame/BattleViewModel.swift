@@ -140,6 +140,10 @@ class BattleViewModel: ObservableObject {
 // MARK: - CONSTANTS
 
 private extension BattleViewModel {
+    enum Constants {
+        static let answersPerQuestion = 4
+    }
+
     /// Fallback values used only when the remote economy config has not loaded yet
     enum EconomyFallback {
         static let minGoldPerKill = 40
@@ -362,6 +366,8 @@ extension BattleViewModel: BattleViewModelProtocol {
     ) {
         var books: [BookModel] = []
         let minBook = calculateMinBookCount(battleMode: battleMode, gameLevel: gameLevel)
+        // Wide enough that the answer options do not have to repeat during a game
+        let poolSize = minBook * Constants.answersPerQuestion
 
         if questionType == .learning {
             if let bookcaseModel {
@@ -380,7 +386,7 @@ extension BattleViewModel: BattleViewModelProtocol {
                 }
                 books = spesificBooks
             } else {
-                guard let allBooks = coreData.fetchAllBooksWithExampleDescription(bookLimit: minBook, sortDescriptors: nil, contextType: .background) else {
+                guard let allBooks = coreData.fetchAllBooksWithExampleDescription(bookLimit: poolSize, contextType: .background) else {
                     errorModel = .emptyBookcase
                     return
                 }
@@ -406,7 +412,7 @@ extension BattleViewModel: BattleViewModelProtocol {
                 }
                 books = spesificBooks
             } else {
-                guard let allBooks = coreData.fetchLimitedSafeBooks(bookCount: minBook, memoryType: questionType == .remainder ? .long : .short, contextType: .background) else {
+                guard let allBooks = coreData.fetchLimitedSafeBooks(bookCount: poolSize, memoryType: questionType == .remainder ? .long : .short, contextType: .background) else {
                     errorModel = .emptyBookcase
                     return
                 }

@@ -52,7 +52,7 @@ protocol CoreDataManagerProtocol: AnyObject {
     func fetchBooks(model: BookcaseModel, sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
     func fetchSafeBooks(model: BookcaseModel, sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
     func fetchBooks(bookcase: Bookcase, sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
-    func fetchAllBooksWithExampleDescription(bookLimit: Int, sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
+    func fetchAllBooksWithExampleDescription(bookLimit: Int, contextType: CoreDataManager.ContextType) -> [BookModel]?
     func countAllBooks(contextType: CoreDataManager.ContextType) -> Int
     func fetchSafeBooksExampleDescription(model: BookcaseModel, sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
     func fetchSafeBooksExampleDescription(bookcase: Bookcase, sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
@@ -387,31 +387,31 @@ extension CoreDataManager {
     }
     
     func fetchLimitedSafeBooks(bookCount: Int, memoryType: BookMemoryType ,contextType: CoreDataManager.ContextType) -> [BookModel]? {
-        let context = getContext(for: contextType)
-        let isShort = (memoryType == .short)
+        fetchRandomSafeBooks(
+            matching: NSPredicate(format: memoryType == .short ? "shortMemory == YES" : "longMemory == YES"),
+            limit: bookCount,
+            contextType: contextType
+        )
+    }
 
+    /// Picks at random because sorting by date would hand every game the same newest words.
+    /// Core Data cannot shuffle inside the store, so only the ids of the matching words are
+    /// read up front and just the picked rows are loaded.
+    private func fetchRandomSafeBooks(matching predicate: NSPredicate, limit: Int, contextType: ContextType) -> [BookModel]? {
+        let context = getContext(for: contextType)
         return context.performAndWait {
-            let request = NSFetchRequest<Book>(entityName: CoreDataConstant.bookEntityName)
-            request.sortDescriptors = [
-                NSSortDescriptor(keyPath: \Book.createdDate, ascending: false)
-            ]
-            request.fetchLimit = bookCount
-            if isShort {
-                request.predicate = NSPredicate(format: "shortMemory == YES")
-            } else {
-                request.predicate = NSPredicate(format: "longMemory == YES")
+            let idRequest = NSFetchRequest<NSManagedObjectID>(entityName: CoreDataConstant.bookEntityName)
+            idRequest.resultType = .managedObjectIDResultType
+            idRequest.predicate = predicate
+            do {
+                let pickedIDs = Array(try context.fetch(idRequest).shuffled().prefix(limit))
+                let request = NSFetchRequest<Book>(entityName: CoreDataConstant.bookEntityName)
+                request.predicate = NSPredicate(format: "SELF IN %@", pickedIDs)
+                return try context.fetch(request).map { try $0.safeObject(context: context) }
+            } catch {
+                logger.error("Random books fetch failed: \(error.localizedDescription)", category: .data)
+                return nil
             }
-            var results: [BookModel]?
-            context.performAndWait {
-                do {
-                    results = try context.fetch(request).map( { try $0.safeObject(context: context) })
-                }
-                catch {
-                    results = nil
-                    logger.error("Fetch failed: \(error.localizedDescription)", category: .data)
-                }
-            }
-            return results
         }
     }
     
@@ -520,27 +520,14 @@ extension CoreDataManager {
         }
     }
     
-    func fetchAllBooksWithExampleDescription(
-        bookLimit: Int,
-        sortDescriptors: [NSSortDescriptor]? = nil,
-        contextType: ContextType
-    ) -> [BookModel]? {
-        let context = getContext(for: contextType)
-        return context.performAndWait {
-            let request = NSFetchRequest<Book>(entityName: CoreDataConstant.bookEntityName)
-            request.sortDescriptors = sortDescriptors ?? [
-                NSSortDescriptor(keyPath: \Book.createdDate, ascending: false)
-            ]
-            request.fetchLimit = bookLimit
-            request.predicate = NSPredicate(format: "(exampleSentence != nil OR descriptionWord != nil)")
-            do {
-                let bookList = try context.fetch(request)
-                let bookModelList = try bookList.map({ try $0.safeObject(context: context) })
-                return bookModelList
-            } catch {
-                return nil
-            }
-        }
+    /// The shortMemory filter has to run before the limit: filtering afterwards lets a single
+    /// learned word leave the game short of questions.
+    func fetchAllBooksWithExampleDescription(bookLimit: Int, contextType: ContextType) -> [BookModel]? {
+        fetchRandomSafeBooks(
+            matching: NSPredicate(format: "shortMemory == YES AND (exampleSentence != nil OR descriptionWord != nil)"),
+            limit: bookLimit,
+            contextType: contextType
+        )
     }
     
     func fetchSafeBooksExampleDescription(

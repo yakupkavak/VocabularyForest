@@ -181,7 +181,7 @@ extension ForestViewModel {
             switch bookcaseSelection {
             case .allBookcases:
                 guard let books = coreDataManager.fetchAllBooksWithExampleDescription(
-                    bookLimit: minBook, sortDescriptors: nil,
+                    bookLimit: minBook,
                     contextType: .background
                 ) else {
                     showBookThreshold = true
