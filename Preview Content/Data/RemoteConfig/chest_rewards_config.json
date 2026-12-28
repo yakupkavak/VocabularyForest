@@ -1,0 +1,2064 @@
+{
+  "id": "chest_rewards_config_v6",
+  "season": "2026_s3",
+  "chests": [
+    {
+      "id": "chest-gold",
+      "chestName": {
+        "tr": "Altın Sandık",
+        "en": "Gold Chest",
+        "es": "Cofre de Oro",
+        "fr": "Coffre d'Or",
+        "de": "Goldtruhe",
+        "pt": "Baú de Ouro",
+        "it": "Scrigno d'oro",
+        "ru": "Золотой сундук",
+        "ar": "صندوق ذهبي",
+        "hi": "स्वर्ण संदूक",
+        "ja": "ゴールドチェスト",
+        "ko": "골드 상자",
+        "zh": "黄金宝箱"
+      },
+      "version": 1,
+      "visuals": {
+        "closedImagePath": "assets/chests/gold_chest_close.png",
+        "openImagePath": "assets/chests/gold_chest_open.png"
+      },
+      "economy": {
+        "guaranteedDrops": [
+          {
+            "reward": {
+              "id": "reward-gold",
+              "type": "standart",
+              "category": "gold",
+              "rewardCount": 1,
+              "assetName": "gold_icon",
+              "displayName": {
+                "tr": "Altın",
+                "en": "Gold",
+                "es": "Oro",
+                "fr": "Or",
+                "de": "Gold",
+                "pt": "Ouro",
+                "it": "Oro",
+                "ru": "Золото",
+                "ar": "ذهب",
+                "hi": "स्वर्ण",
+                "ja": "ゴールド",
+                "ko": "골드",
+                "zh": "金币"
+              },
+              "imageSource": "local",
+              "localImageName": "gold_icon"
+            },
+            "minAmount": 200,
+            "maxAmount": 400
+          }
+        ],
+        "randomDrops": [
+          {
+            "reward": {
+              "id": "reward-diamond",
+              "type": "standart",
+              "category": "diamond",
+              "rewardCount": 1,
+              "assetName": "diamond_icon",
+              "displayName": {
+                "tr": "Elmas",
+                "en": "Diamond",
+                "es": "Diamante",
+                "fr": "Diamant",
+                "de": "Diamant",
+                "pt": "Diamante",
+                "it": "Diamante",
+                "ru": "Алмаз",
+                "ar": "ألماسة",
+                "hi": "हीरा",
+                "ja": "ダイヤモンド",
+                "ko": "다이아몬드",
+                "zh": "钻石"
+              },
+              "imageSource": "local",
+              "localImageName": "diamond_icon"
+            },
+            "dropChance": 10,
+            "minAmount": 2,
+            "maxAmount": 6
+          },
+          {
+            "reward": {
+              "id": "reward-water",
+              "type": "standart",
+              "category": "water",
+              "rewardCount": 1,
+              "assetName": "water_icon",
+              "displayName": {
+                "tr": "Yağmur Damlası",
+                "en": "Rain Drop",
+                "es": "Gota de Lluvia",
+                "fr": "Goutte de Pluie",
+                "de": "Regentropfen",
+                "pt": "Gota de Chuva",
+                "it": "Goccia di pioggia",
+                "ru": "Капля дождя",
+                "ar": "قطرة مطر",
+                "hi": "वर्षा बूँद",
+                "ja": "雨のしずく",
+                "ko": "빗방울",
+                "zh": "雨滴"
+              },
+              "imageSource": "local",
+              "localImageName": "water_icon"
+            },
+            "dropChance": 18,
+            "minAmount": 35,
+            "maxAmount": 60
+          }
+        ]
+      },
+      "gradientHexBackgroundColors": [
+        "#FFD700",
+        "#FF8C00"
+      ],
+      "textHexColor": "#FFFFFF",
+      "roadColorHex": "#F4C430",
+      "cardGradientHexes": [
+        "#FFF1BF",
+        "#FFCC4D",
+        "#B67F1E"
+      ],
+      "cardTextColorHex": "#8B5E00"
+    },
+    {
+      "id": "chest-diamond",
+      "chestName": {
+        "tr": "Elmas Sandık",
+        "en": "Diamond Chest",
+        "es": "Cofre de Diamante",
+        "fr": "Coffre Diamant",
+        "de": "Diamanttruhe",
+        "pt": "Baú de Diamante",
+        "it": "Scrigno di diamanti",
+        "ru": "Алмазный сундук",
+        "ar": "صندوق الألماس",
+        "hi": "हीरा संदूक",
+        "ja": "ダイヤチェスト",
+        "ko": "다이아몬드 상자",
+        "zh": "钻石宝箱"
+      },
+      "version": 1,
+      "visuals": {
+        "closedImagePath": "assets/chests/diamond_chest_close.png",
+        "openImagePath": "assets/chests/diamond_chest_open.png"
+      },
+      "economy": {
+        "guaranteedDrops": [
+          {
+            "reward": {
+              "id": "reward-diamond",
+              "type": "standart",
+              "category": "diamond",
+              "rewardCount": 1,
+              "assetName": "diamond_icon",
+              "displayName": {
+                "tr": "Elmas",
+                "en": "Diamond",
+                "es": "Diamante",
+                "fr": "Diamant",
+                "de": "Diamant",
+                "pt": "Diamante",
+                "it": "Diamante",
+                "ru": "Алмаз",
+                "ar": "ألماسة",
+                "hi": "हीरा",
+                "ja": "ダイヤモンド",
+                "ko": "다이아몬드",
+                "zh": "钻石"
+              },
+              "imageSource": "local",
+              "localImageName": "diamond_icon"
+            },
+            "minAmount": 14,
+            "maxAmount": 28
+          }
+        ],
+        "randomDrops": []
+      },
+      "gradientHexBackgroundColors": [
+        "#00FFFF",
+        "#4682B4"
+      ],
+      "textHexColor": "#FFFFFF",
+      "roadColorHex": "#7BDDF2",
+      "cardGradientHexes": [
+        "#EAFDFF",
+        "#72DFFF",
+        "#2A67D3"
+      ],
+      "cardTextColorHex": "#0B3A64"
+    },
+    {
+      "id": "chest-nature",
+      "chestName": {
+        "tr": "Doğa Sandığı",
+        "en": "Nature Chest",
+        "es": "Cofre de Naturaleza",
+        "fr": "Coffre Nature",
+        "de": "Naturtruhe",
+        "pt": "Baú da Natureza",
+        "it": "Scrigno della natura",
+        "ru": "Сундук природы",
+        "ar": "صندوق الطبيعة",
+        "hi": "प्रकृति संदूक",
+        "ja": "ネイチャーチェスト",
+        "ko": "자연 상자",
+        "zh": "自然宝箱"
+      },
+      "version": 1,
+      "visuals": {
+        "closedImagePath": "assets/chests/nature_chest_close.png",
+        "openImagePath": "assets/chests/nature_chest_open.png"
+      },
+      "economy": {
+        "guaranteedDrops": [],
+        "randomDrops": [
+          {
+            "reward": {
+              "id": "reward-animal-cat",
+              "type": "standart",
+              "category": "animal",
+              "rewardCount": 1,
+              "assetName": "Cat",
+              "widthRatio": 0.1,
+              "heightRatio": 0.1,
+              "displayName": {
+                "tr": "Kedi",
+                "en": "Cat",
+                "es": "Gato",
+                "fr": "Chat",
+                "de": "Katze",
+                "pt": "Gato",
+                "it": "Gatto",
+                "ru": "Кот",
+                "ar": "قطة",
+                "hi": "बिल्ली",
+                "ja": "猫",
+                "ko": "고양이",
+                "zh": "猫"
+              },
+              "imageSource": "local",
+              "localImageName": "Cat",
+              "tier": "B"
+            },
+            "dropChance": 10,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-animal-dog",
+              "type": "standart",
+              "category": "animal",
+              "rewardCount": 1,
+              "assetName": "Dog",
+              "widthRatio": 0.1,
+              "heightRatio": 0.1,
+              "displayName": {
+                "tr": "Köpek",
+                "en": "Dog",
+                "es": "Perro",
+                "fr": "Chien",
+                "de": "Hund",
+                "pt": "Cachorro",
+                "it": "Cane",
+                "ru": "Собака",
+                "ar": "كلب",
+                "hi": "कुत्ता",
+                "ja": "犬",
+                "ko": "강아지",
+                "zh": "狗"
+              },
+              "imageSource": "local",
+              "localImageName": "Dog",
+              "tier": "B"
+            },
+            "dropChance": 10,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-animal-whitecat",
+              "type": "standart",
+              "category": "animal",
+              "rewardCount": 1,
+              "assetName": "WhiteCat",
+              "widthRatio": 0.1,
+              "heightRatio": 0.1,
+              "displayName": {
+                "tr": "Beyaz Kedi",
+                "en": "White Cat",
+                "es": "Gato Blanco",
+                "fr": "Chat Blanc",
+                "de": "Weiße Katze",
+                "pt": "Gato Branco",
+                "it": "Gatto bianco",
+                "ru": "Белый кот",
+                "ar": "قطة بيضاء",
+                "hi": "सफेद बिल्ली",
+                "ja": "白猫",
+                "ko": "하얀 고양이",
+                "zh": "白猫"
+              },
+              "imageSource": "local",
+              "localImageName": "WhiteCat",
+              "tier": "B"
+            },
+            "dropChance": 10,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-plant-sunflower",
+              "type": "standart",
+              "category": "plant",
+              "rewardCount": 1,
+              "assetName": "SunFlower",
+              "widthRatio": 0.15,
+              "heightRatio": 0.15,
+              "displayName": {
+                "tr": "Ayçiçeği",
+                "en": "Sun Flower",
+                "es": "Girasol",
+                "fr": "Tournesol",
+                "de": "Sonnenblume",
+                "pt": "Girassol",
+                "it": "Girasole",
+                "ru": "Подсолнух",
+                "ar": "زهرة الشمس",
+                "hi": "सूरजमुखी",
+                "ja": "ヒマワリ",
+                "ko": "해바라기",
+                "zh": "向日葵"
+              },
+              "imageSource": "remote",
+              "remoteAssetVersion": 1,
+              "remotePath": "assets/plants/sunflower.png",
+              "posterIconPath": "assets/icons/plants/sunflower.png",
+              "tier": "C"
+            },
+            "dropChance": 12,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-plant-blueflamebush",
+              "type": "standart",
+              "category": "plant",
+              "rewardCount": 1,
+              "assetName": "BlueFlameBush",
+              "widthRatio": 0.172,
+              "heightRatio": 0.15,
+              "displayName": {
+                "tr": "Mavi Alev Çalısı",
+                "en": "Blue Flame Bush",
+                "es": "Arbusto de Llama Azul",
+                "fr": "Buisson de Flamme Bleue",
+                "de": "Blauer Flammenbusch",
+                "pt": "Arbusto de Chama Azul",
+                "it": "Cespuglio di fiamma blu",
+                "ru": "Куст синего пламени",
+                "ar": "شجيرة اللهب الأزرق",
+                "hi": "नीली ज्वाला झाड़ी",
+                "ja": "青炎の茂み",
+                "ko": "푸른 불꽃 덤불",
+                "zh": "蓝焰灌木"
+              },
+              "imageSource": "remote",
+              "remoteAssetVersion": 1,
+              "remotePath": "assets/plants/blueflamebush.png",
+              "posterIconPath": "assets/icons/plants/blueflamebush.png",
+              "tier": "B"
+            },
+            "dropChance": 12,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-plant-emberbud",
+              "type": "standart",
+              "category": "plant",
+              "rewardCount": 1,
+              "assetName": "Emberbud",
+              "widthRatio": 0.15,
+              "heightRatio": 0.15,
+              "displayName": {
+                "tr": "Köz Tomurcuğu",
+                "en": "Emberbud",
+                "es": "Capullo de Ascuas",
+                "fr": "Bourgeon de Braise",
+                "de": "Glutknospe",
+                "pt": "Broto de Brasa",
+                "it": "Bocciolo di brace",
+                "ru": "Тлеющий бутон",
+                "ar": "برعم الجمر",
+                "hi": "अंगार कली",
+                "ja": "残り火のつぼみ",
+                "ko": "잉걸불 봉오리",
+                "zh": "余烬花蕾"
+              },
+              "imageSource": "remote",
+              "remoteAssetVersion": 1,
+              "remotePath": "assets/plants/emberbud.png",
+              "posterIconPath": "assets/icons/plants/emberbud.png",
+              "tier": "C"
+            },
+            "dropChance": 12,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-plant-moonbell",
+              "type": "standart",
+              "category": "plant",
+              "rewardCount": 1,
+              "assetName": "MoonBell",
+              "widthRatio": 0.15,
+              "heightRatio": 0.15,
+              "displayName": {
+                "tr": "Ay Çanı",
+                "en": "Moon Bell",
+                "es": "Campana Lunar",
+                "fr": "Cloche de Lune",
+                "de": "Mondglocke",
+                "pt": "Sino da Lua",
+                "it": "Campana lunare",
+                "ru": "Лунный колокольчик",
+                "ar": "جرس القمر",
+                "hi": "चंद्र घंटी",
+                "ja": "月の鈴",
+                "ko": "달의 종",
+                "zh": "月铃"
+              },
+              "imageSource": "remote",
+              "remoteAssetVersion": 1,
+              "remotePath": "assets/plants/moonbel.png",
+              "posterIconPath": "assets/icons/plants/moonbel.png",
+              "tier": "B"
+            },
+            "dropChance": 12,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-plant-crystalreed",
+              "type": "standart",
+              "category": "plant",
+              "rewardCount": 1,
+              "assetName": "CrystalReed",
+              "widthRatio": 0.075,
+              "heightRatio": 0.15,
+              "displayName": {
+                "tr": "Kristal Sazlık",
+                "en": "Crystal Reed",
+                "es": "Junco de Cristal",
+                "fr": "Roseau de Cristal",
+                "de": "Kristallschilf",
+                "pt": "Junco de Cristal",
+                "it": "Canna di cristallo",
+                "ru": "Хрустальный тростник",
+                "ar": "قصبة بلورية",
+                "hi": "क्रिस्टल नरकट",
+                "ja": "水晶の葦",
+                "ko": "수정 갈대",
+                "zh": "水晶芦苇"
+              },
+              "imageSource": "remote",
+              "remoteAssetVersion": 1,
+              "remotePath": "assets/plants/crystalreed.png",
+              "posterIconPath": "assets/icons/plants/crystalreed.png",
+              "tier": "B"
+            },
+            "dropChance": 11,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-plant-desertstarbloom",
+              "type": "standart",
+              "category": "plant",
+              "rewardCount": 1,
+              "assetName": "DesertStarBloom",
+              "widthRatio": 0.1561,
+              "heightRatio": 0.15,
+              "displayName": {
+                "tr": "Çöl Yıldızı Çiçeği",
+                "en": "Desert Star Bloom",
+                "es": "Flor Estrella del Desierto",
+                "fr": "Fleur d'Étoile du Désert",
+                "de": "Wüstensternblüte",
+                "pt": "Flor Estrela do Deserto",
+                "it": "Fiore stella del deserto",
+                "ru": "Цветок звезды пустыни",
+                "ar": "زهرة نجمة الصحراء",
+                "hi": "रेगिस्तानी तारा पुष्प",
+                "ja": "砂漠の星花",
+                "ko": "사막 별꽃",
+                "zh": "沙漠星花"
+              },
+              "imageSource": "remote",
+              "remoteAssetVersion": 1,
+              "remotePath": "assets/plants/desertstar.png",
+              "posterIconPath": "assets/icons/plants/desertstar.png",
+              "tier": "B"
+            },
+            "dropChance": 11,
+            "minAmount": 1,
+            "maxAmount": 1
+          }
+        ]
+      },
+      "gradientHexBackgroundColors": [
+        "#32CD32",
+        "#006400"
+      ],
+      "textHexColor": "#FFFFFF",
+      "roadColorHex": "#7ED957",
+      "cardGradientHexes": [
+        "#F2FFD5",
+        "#A8EA6A",
+        "#4D922A"
+      ],
+      "cardTextColorHex": "#2F5D1B",
+      "pity": {
+        "counterGroup": "nature",
+        "sTier": {
+          "threshold": 10,
+          "pool": [
+            "reward-plant-goldenfern"
+          ]
+        },
+        "sPlusTier": {
+          "threshold": 50,
+          "pool": [
+            "reward-plant-aurorabloom"
+          ]
+        },
+        "naturalDropChanceS": 3,
+        "naturalDropChanceSPlus": 1
+      }
+    },
+    {
+      "id": "chest-antique",
+      "chestName": {
+        "tr": "Antik Sandık",
+        "en": "Antique Chest",
+        "es": "Cofre Antiguo",
+        "fr": "Coffre Antique",
+        "de": "Antike Truhe",
+        "pt": "Baú Antigo",
+        "it": "Scrigno antico",
+        "ru": "Античный сундук",
+        "ar": "صندوق أثري",
+        "hi": "प्राचीन संदूक",
+        "ja": "アンティークチェスト",
+        "ko": "고대 상자",
+        "zh": "古董宝箱"
+      },
+      "version": 1,
+      "visuals": {
+        "closedImagePath": "assets/chests/antique_chest_close.png",
+        "openImagePath": "assets/chests/antique_chest_open.png"
+      },
+      "economy": {
+        "guaranteedDrops": [],
+        "randomDrops": [
+          {
+            "reward": {
+              "id": "reward-animal-cat",
+              "type": "standart",
+              "category": "animal",
+              "rewardCount": 1,
+              "assetName": "Cat",
+              "widthRatio": 0.1,
+              "heightRatio": 0.1,
+              "displayName": {
+                "tr": "Kedi",
+                "en": "Cat",
+                "es": "Gato",
+                "fr": "Chat",
+                "de": "Katze",
+                "pt": "Gato",
+                "it": "Gatto",
+                "ru": "Кот",
+                "ar": "قطة",
+                "hi": "बिल्ली",
+                "ja": "猫",
+                "ko": "고양이",
+                "zh": "猫"
+              },
+              "imageSource": "local",
+              "localImageName": "Cat",
+              "tier": "B"
+            },
+            "dropChance": 27,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-animal-dog",
+              "type": "standart",
+              "category": "animal",
+              "rewardCount": 1,
+              "assetName": "Dog",
+              "widthRatio": 0.1,
+              "heightRatio": 0.1,
+              "displayName": {
+                "tr": "Köpek",
+                "en": "Dog",
+                "es": "Perro",
+                "fr": "Chien",
+                "de": "Hund",
+                "pt": "Cachorro",
+                "it": "Cane",
+                "ru": "Собака",
+                "ar": "كلب",
+                "hi": "कुत्ता",
+                "ja": "犬",
+                "ko": "강아지",
+                "zh": "狗"
+              },
+              "imageSource": "local",
+              "localImageName": "Dog",
+              "tier": "B"
+            },
+            "dropChance": 27,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-animal-whitecat",
+              "type": "standart",
+              "category": "animal",
+              "rewardCount": 1,
+              "assetName": "WhiteCat",
+              "widthRatio": 0.1,
+              "heightRatio": 0.1,
+              "displayName": {
+                "tr": "Beyaz Kedi",
+                "en": "White Cat",
+                "es": "Gato Blanco",
+                "fr": "Chat Blanc",
+                "de": "Weiße Katze",
+                "pt": "Gato Branco",
+                "it": "Gatto bianco",
+                "ru": "Белый кот",
+                "ar": "قطة بيضاء",
+                "hi": "सफेद बिल्ली",
+                "ja": "白猫",
+                "ko": "하얀 고양이",
+                "zh": "白猫"
+              },
+              "imageSource": "local",
+              "localImageName": "WhiteCat",
+              "tier": "B"
+            },
+            "dropChance": 26,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-sculpture-emeralddragon",
+              "type": "standart",
+              "category": "sculpture",
+              "rewardCount": 1,
+              "assetName": "EmeraldDragon",
+              "widthRatio": 0.2349,
+              "heightRatio": 0.2,
+              "displayName": {
+                "tr": "Zümrüt Ejderha",
+                "en": "Emerald Dragon",
+                "es": "Dragón Esmeralda",
+                "fr": "Dragon d'Émeraude",
+                "de": "Smaragddrache",
+                "pt": "Dragão Esmeralda",
+                "it": "Drago di smeraldo",
+                "ru": "Изумрудный дракон",
+                "ar": "تنين الزمرد",
+                "hi": "पन्ना ड्रैगन",
+                "ja": "エメラルドドラゴン",
+                "ko": "에메랄드 드래곤",
+                "zh": "翡翠巨龙"
+              },
+              "imageSource": "remote",
+              "remoteAssetVersion": 1,
+              "remotePath": "assets/sculptures/emerald_dragon.png",
+              "posterIconPath": "assets/icons/sculptures/emeraldDragon.png",
+              "tier": "A"
+            },
+            "dropChance": 7,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-sculpture-deer",
+              "type": "standart",
+              "category": "sculpture",
+              "rewardCount": 1,
+              "assetName": "Deer",
+              "widthRatio": 0.2,
+              "heightRatio": 0.2,
+              "displayName": {
+                "tr": "Geyik",
+                "en": "Deer",
+                "es": "Ciervo",
+                "fr": "Cerf",
+                "de": "Hirsch",
+                "pt": "Cervo",
+                "it": "Cervo",
+                "ru": "Олень",
+                "ar": "غزال",
+                "hi": "हिरण",
+                "ja": "鹿",
+                "ko": "사슴",
+                "zh": "鹿"
+              },
+              "imageSource": "remote",
+              "remoteAssetVersion": 1,
+              "remotePath": "assets/sculptures/deer.png",
+              "posterIconPath": "assets/icons/sculptures/deer.png",
+              "tier": "A"
+            },
+            "dropChance": 7,
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-sculpture-ancientlancer",
+              "type": "standart",
+              "category": "sculpture",
+              "rewardCount": 1,
+              "assetName": "AncientLancer",
+              "widthRatio": 0.2,
+              "heightRatio": 0.2,
+              "displayName": {
+                "tr": "Kadim Mızrakçı",
+                "en": "Ancient Lancer",
+                "es": "Lancero Antiguo",
+                "fr": "Lancier Ancien",
+                "de": "Alter Lanzenträger",
+                "pt": "Lanceiro Antigo",
+                "it": "Lanciere antico",
+                "ru": "Древний копейщик",
+                "ar": "الرمّاح القديم",
+                "hi": "प्राचीन भालाधारी",
+                "ja": "古代の槍兵",
+                "ko": "고대 창병",
+                "zh": "远古枪兵"
+              },
+              "imageSource": "remote",
+              "remoteAssetVersion": 1,
+              "remotePath": "assets/sculptures/ancientLancer.png",
+              "posterIconPath": "assets/icons/sculptures/ancientLancer.png",
+              "tier": "A"
+            },
+            "dropChance": 6,
+            "minAmount": 1,
+            "maxAmount": 1
+          }
+        ]
+      },
+      "gradientHexBackgroundColors": [
+        "#8B4513",
+        "#A0522D"
+      ],
+      "textHexColor": "#FFFFFF",
+      "roadColorHex": "#D1A05B",
+      "cardGradientHexes": [
+        "#F7E4C2",
+        "#CD9F5F",
+        "#8A5A2B"
+      ],
+      "cardTextColorHex": "#6B4A1E",
+      "pity": {
+        "counterGroup": "antique",
+        "sTier": {
+          "threshold": 10,
+          "pool": [
+            "reward-animal-samoyed-bundle",
+            "reward-sculpture-marblegriffin"
+          ]
+        },
+        "sPlusTier": {
+          "threshold": 50,
+          "pool": [
+            "reward-animal-fox-bundle",
+            "reward-sculpture-phoenixmonument"
+          ]
+        },
+        "naturalDropChanceS": 3,
+        "naturalDropChanceSPlus": 1
+      }
+    },
+    {
+      "id": "chest-monthly-hero-cat",
+      "version": 1,
+      "chestName": {
+        "tr": "Kahraman Sandığı",
+        "en": "Hero Chest",
+        "es": "Cofre del Héroe",
+        "fr": "Coffre du Héros",
+        "de": "Heldentruhe",
+        "pt": "Baú do Herói",
+        "it": "Scrigno dell'eroe",
+        "ru": "Сундук героя",
+        "ar": "صندوق البطل",
+        "hi": "वीर संदूक",
+        "ja": "ヒーローチェスト",
+        "ko": "영웅 상자",
+        "zh": "英雄宝箱"
+      },
+      "cardGradientHexes": [
+        "#F7E4C2",
+        "#CD9F5F",
+        "#8A5A2B"
+      ],
+      "cardTextColorHex": "#6B4A1E",
+      "gradientHexBackgroundColors": [
+        "#8B4513",
+        "#A0522D"
+      ],
+      "roadColorHex": "#D1A05B",
+      "textHexColor": "#FFFFFF",
+      "economy": {
+        "guaranteedDrops": [
+          {
+            "reward": {
+              "id": "reward-animal-cat",
+              "rewardCount": 1,
+              "type": "standart",
+              "category": "animal",
+              "assetName": "Cat",
+              "widthRatio": 0.1,
+              "heightRatio": 0.1,
+              "displayName": {
+                "tr": "Kedi",
+                "en": "Cat",
+                "es": "Gato",
+                "fr": "Chat",
+                "de": "Katze",
+                "pt": "Gato",
+                "it": "Gatto",
+                "ru": "Кот",
+                "ar": "قطة",
+                "hi": "बिल्ली",
+                "ja": "猫",
+                "ko": "고양이",
+                "zh": "猫"
+              },
+              "imageSource": "local",
+              "localImageName": "Cat",
+              "tier": "B"
+            },
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-gold",
+              "type": "standart",
+              "category": "gold",
+              "rewardCount": 1,
+              "assetName": "gold_icon",
+              "displayName": {
+                "tr": "Altın",
+                "en": "Gold",
+                "es": "Oro",
+                "fr": "Or",
+                "de": "Gold",
+                "pt": "Ouro",
+                "it": "Oro",
+                "ru": "Золото",
+                "ar": "ذهب",
+                "hi": "स्वर्ण",
+                "ja": "ゴールド",
+                "ko": "골드",
+                "zh": "金币"
+              },
+              "imageSource": "local",
+              "localImageName": "gold_icon"
+            },
+            "minAmount": 1500,
+            "maxAmount": 1500
+          },
+          {
+            "reward": {
+              "id": "reward-diamond",
+              "type": "standart",
+              "category": "diamond",
+              "rewardCount": 1,
+              "assetName": "diamond_icon",
+              "displayName": {
+                "tr": "Elmas",
+                "en": "Diamond",
+                "es": "Diamante",
+                "fr": "Diamant",
+                "de": "Diamant",
+                "pt": "Diamante",
+                "it": "Diamante",
+                "ru": "Алмаз",
+                "ar": "ألماسة",
+                "hi": "हीरा",
+                "ja": "ダイヤモンド",
+                "ko": "다이아몬드",
+                "zh": "钻石"
+              },
+              "imageSource": "local",
+              "localImageName": "diamond_icon"
+            },
+            "minAmount": 40,
+            "maxAmount": 40
+          }
+        ],
+        "randomDrops": []
+      },
+      "visuals": {
+        "closedImagePath": "assets/chests/antique_chest_close.png",
+        "openImagePath": "assets/chests/antique_chest_open.png"
+      }
+    },
+    {
+      "id": "chest-monthly-hero-dog",
+      "version": 1,
+      "chestName": {
+        "tr": "Kahraman Sandığı",
+        "en": "Hero Chest",
+        "es": "Cofre del Héroe",
+        "fr": "Coffre du Héros",
+        "de": "Heldentruhe",
+        "pt": "Baú do Herói",
+        "it": "Scrigno dell'eroe",
+        "ru": "Сундук героя",
+        "ar": "صندوق البطل",
+        "hi": "वीर संदूक",
+        "ja": "ヒーローチェスト",
+        "ko": "영웅 상자",
+        "zh": "英雄宝箱"
+      },
+      "cardGradientHexes": [
+        "#F7E4C2",
+        "#CD9F5F",
+        "#8A5A2B"
+      ],
+      "cardTextColorHex": "#6B4A1E",
+      "gradientHexBackgroundColors": [
+        "#8B4513",
+        "#A0522D"
+      ],
+      "roadColorHex": "#D1A05B",
+      "textHexColor": "#FFFFFF",
+      "economy": {
+        "guaranteedDrops": [
+          {
+            "reward": {
+              "id": "reward-animal-dog",
+              "rewardCount": 1,
+              "type": "standart",
+              "category": "animal",
+              "assetName": "Dog",
+              "widthRatio": 0.1,
+              "heightRatio": 0.1,
+              "displayName": {
+                "tr": "Köpek",
+                "en": "Dog",
+                "es": "Perro",
+                "fr": "Chien",
+                "de": "Hund",
+                "pt": "Cachorro",
+                "it": "Cane",
+                "ru": "Собака",
+                "ar": "كلب",
+                "hi": "कुत्ता",
+                "ja": "犬",
+                "ko": "강아지",
+                "zh": "狗"
+              },
+              "imageSource": "local",
+              "localImageName": "Dog",
+              "tier": "B"
+            },
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-gold",
+              "type": "standart",
+              "category": "gold",
+              "rewardCount": 1,
+              "assetName": "gold_icon",
+              "displayName": {
+                "tr": "Altın",
+                "en": "Gold",
+                "es": "Oro",
+                "fr": "Or",
+                "de": "Gold",
+                "pt": "Ouro",
+                "it": "Oro",
+                "ru": "Золото",
+                "ar": "ذهب",
+                "hi": "स्वर्ण",
+                "ja": "ゴールド",
+                "ko": "골드",
+                "zh": "金币"
+              },
+              "imageSource": "local",
+              "localImageName": "gold_icon"
+            },
+            "minAmount": 1500,
+            "maxAmount": 1500
+          },
+          {
+            "reward": {
+              "id": "reward-diamond",
+              "type": "standart",
+              "category": "diamond",
+              "rewardCount": 1,
+              "assetName": "diamond_icon",
+              "displayName": {
+                "tr": "Elmas",
+                "en": "Diamond",
+                "es": "Diamante",
+                "fr": "Diamant",
+                "de": "Diamant",
+                "pt": "Diamante",
+                "it": "Diamante",
+                "ru": "Алмаз",
+                "ar": "ألماسة",
+                "hi": "हीरा",
+                "ja": "ダイヤモンド",
+                "ko": "다이아몬드",
+                "zh": "钻石"
+              },
+              "imageSource": "local",
+              "localImageName": "diamond_icon"
+            },
+            "minAmount": 40,
+            "maxAmount": 40
+          }
+        ],
+        "randomDrops": []
+      },
+      "visuals": {
+        "closedImagePath": "assets/chests/antique_chest_close.png",
+        "openImagePath": "assets/chests/antique_chest_open.png"
+      }
+    },
+    {
+      "id": "chest-monthly-hero-whitecat",
+      "version": 1,
+      "chestName": {
+        "tr": "Kahraman Sandığı",
+        "en": "Hero Chest",
+        "es": "Cofre del Héroe",
+        "fr": "Coffre du Héros",
+        "de": "Heldentruhe",
+        "pt": "Baú do Herói",
+        "it": "Scrigno dell'eroe",
+        "ru": "Сундук героя",
+        "ar": "صندوق البطل",
+        "hi": "वीर संदूक",
+        "ja": "ヒーローチェスト",
+        "ko": "영웅 상자",
+        "zh": "英雄宝箱"
+      },
+      "cardGradientHexes": [
+        "#F7E4C2",
+        "#CD9F5F",
+        "#8A5A2B"
+      ],
+      "cardTextColorHex": "#6B4A1E",
+      "gradientHexBackgroundColors": [
+        "#8B4513",
+        "#A0522D"
+      ],
+      "roadColorHex": "#D1A05B",
+      "textHexColor": "#FFFFFF",
+      "economy": {
+        "guaranteedDrops": [
+          {
+            "reward": {
+              "id": "reward-animal-whitecat",
+              "rewardCount": 1,
+              "type": "standart",
+              "category": "animal",
+              "assetName": "WhiteCat",
+              "widthRatio": 0.1,
+              "heightRatio": 0.1,
+              "displayName": {
+                "tr": "Beyaz Kedi",
+                "en": "White Cat",
+                "es": "Gato Blanco",
+                "fr": "Chat Blanc",
+                "de": "Weiße Katze",
+                "pt": "Gato Branco",
+                "it": "Gatto bianco",
+                "ru": "Белый кот",
+                "ar": "قطة بيضاء",
+                "hi": "सफेद बिल्ली",
+                "ja": "白猫",
+                "ko": "하얀 고양이",
+                "zh": "白猫"
+              },
+              "imageSource": "local",
+              "localImageName": "WhiteCat",
+              "tier": "B"
+            },
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-gold",
+              "type": "standart",
+              "category": "gold",
+              "rewardCount": 1,
+              "assetName": "gold_icon",
+              "displayName": {
+                "tr": "Altın",
+                "en": "Gold",
+                "es": "Oro",
+                "fr": "Or",
+                "de": "Gold",
+                "pt": "Ouro",
+                "it": "Oro",
+                "ru": "Золото",
+                "ar": "ذهب",
+                "hi": "स्वर्ण",
+                "ja": "ゴールド",
+                "ko": "골드",
+                "zh": "金币"
+              },
+              "imageSource": "local",
+              "localImageName": "gold_icon"
+            },
+            "minAmount": 1500,
+            "maxAmount": 1500
+          },
+          {
+            "reward": {
+              "id": "reward-diamond",
+              "type": "standart",
+              "category": "diamond",
+              "rewardCount": 1,
+              "assetName": "diamond_icon",
+              "displayName": {
+                "tr": "Elmas",
+                "en": "Diamond",
+                "es": "Diamante",
+                "fr": "Diamant",
+                "de": "Diamant",
+                "pt": "Diamante",
+                "it": "Diamante",
+                "ru": "Алмаз",
+                "ar": "ألماسة",
+                "hi": "हीरा",
+                "ja": "ダイヤモンド",
+                "ko": "다이아몬드",
+                "zh": "钻石"
+              },
+              "imageSource": "local",
+              "localImageName": "diamond_icon"
+            },
+            "minAmount": 40,
+            "maxAmount": 40
+          }
+        ],
+        "randomDrops": []
+      },
+      "visuals": {
+        "closedImagePath": "assets/chests/antique_chest_close.png",
+        "openImagePath": "assets/chests/antique_chest_open.png"
+      }
+    },
+    {
+      "id": "chest-special-legend-emeralddragon",
+      "version": 1,
+      "chestName": {
+        "tr": "Efsane Sandığı",
+        "en": "Legend Chest",
+        "es": "Cofre Legendario",
+        "fr": "Coffre Légendaire",
+        "de": "Legendentruhe",
+        "pt": "Baú Lendário",
+        "it": "Scrigno leggendario",
+        "ru": "Легендарный сундук",
+        "ar": "صندوق الأسطورة",
+        "hi": "महान संदूक",
+        "ja": "レジェンドチェスト",
+        "ko": "전설 상자",
+        "zh": "传说宝箱"
+      },
+      "cardGradientHexes": [
+        "#EAFDFF",
+        "#72DFFF",
+        "#2A67D3"
+      ],
+      "cardTextColorHex": "#0B3A64",
+      "gradientHexBackgroundColors": [
+        "#00FFFF",
+        "#4682B4"
+      ],
+      "roadColorHex": "#7BDDF2",
+      "textHexColor": "#FFFFFF",
+      "economy": {
+        "guaranteedDrops": [
+          {
+            "reward": {
+              "id": "reward-sculpture-emeralddragon",
+              "rewardCount": 1,
+              "type": "standart",
+              "category": "sculpture",
+              "assetName": "EmeraldDragon",
+              "widthRatio": 0.2349,
+              "heightRatio": 0.2,
+              "displayName": {
+                "tr": "Zümrüt Ejderha",
+                "en": "Emerald Dragon",
+                "es": "Dragón Esmeralda",
+                "fr": "Dragon d'Émeraude",
+                "de": "Smaragddrache",
+                "pt": "Dragão Esmeralda",
+                "it": "Drago di smeraldo",
+                "ru": "Изумрудный дракон",
+                "ar": "تنين الزمرد",
+                "hi": "पन्ना ड्रैगन",
+                "ja": "エメラルドドラゴン",
+                "ko": "에메랄드 드래곤",
+                "zh": "翡翠巨龙"
+              },
+              "imageSource": "remote",
+              "remotePath": "assets/sculptures/emerald_dragon.png",
+              "remoteAssetVersion": 1,
+              "posterIconPath": "assets/icons/sculptures/emeraldDragon.png",
+              "tier": "A"
+            },
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-gold",
+              "type": "standart",
+              "category": "gold",
+              "rewardCount": 1,
+              "assetName": "gold_icon",
+              "displayName": {
+                "tr": "Altın",
+                "en": "Gold",
+                "es": "Oro",
+                "fr": "Or",
+                "de": "Gold",
+                "pt": "Ouro",
+                "it": "Oro",
+                "ru": "Золото",
+                "ar": "ذهب",
+                "hi": "स्वर्ण",
+                "ja": "ゴールド",
+                "ko": "골드",
+                "zh": "金币"
+              },
+              "imageSource": "local",
+              "localImageName": "gold_icon"
+            },
+            "minAmount": 2500,
+            "maxAmount": 2500
+          },
+          {
+            "reward": {
+              "id": "reward-diamond",
+              "type": "standart",
+              "category": "diamond",
+              "rewardCount": 1,
+              "assetName": "diamond_icon",
+              "displayName": {
+                "tr": "Elmas",
+                "en": "Diamond",
+                "es": "Diamante",
+                "fr": "Diamant",
+                "de": "Diamant",
+                "pt": "Diamante",
+                "it": "Diamante",
+                "ru": "Алмаз",
+                "ar": "ألماسة",
+                "hi": "हीरा",
+                "ja": "ダイヤモンド",
+                "ko": "다이아몬드",
+                "zh": "钻石"
+              },
+              "imageSource": "local",
+              "localImageName": "diamond_icon"
+            },
+            "minAmount": 75,
+            "maxAmount": 75
+          }
+        ],
+        "randomDrops": []
+      },
+      "visuals": {
+        "closedImagePath": "assets/chests/diamond_chest_close.png",
+        "openImagePath": "assets/chests/diamond_chest_open.png"
+      }
+    },
+    {
+      "id": "chest-special-legend-deer",
+      "version": 1,
+      "chestName": {
+        "tr": "Efsane Sandığı",
+        "en": "Legend Chest",
+        "es": "Cofre Legendario",
+        "fr": "Coffre Légendaire",
+        "de": "Legendentruhe",
+        "pt": "Baú Lendário",
+        "it": "Scrigno leggendario",
+        "ru": "Легендарный сундук",
+        "ar": "صندوق الأسطورة",
+        "hi": "महान संदूक",
+        "ja": "レジェンドチェスト",
+        "ko": "전설 상자",
+        "zh": "传说宝箱"
+      },
+      "cardGradientHexes": [
+        "#EAFDFF",
+        "#72DFFF",
+        "#2A67D3"
+      ],
+      "cardTextColorHex": "#0B3A64",
+      "gradientHexBackgroundColors": [
+        "#00FFFF",
+        "#4682B4"
+      ],
+      "roadColorHex": "#7BDDF2",
+      "textHexColor": "#FFFFFF",
+      "economy": {
+        "guaranteedDrops": [
+          {
+            "reward": {
+              "id": "reward-sculpture-deer",
+              "rewardCount": 1,
+              "type": "standart",
+              "category": "sculpture",
+              "assetName": "Deer",
+              "widthRatio": 0.2,
+              "heightRatio": 0.2,
+              "displayName": {
+                "tr": "Geyik",
+                "en": "Deer",
+                "es": "Ciervo",
+                "fr": "Cerf",
+                "de": "Hirsch",
+                "pt": "Cervo",
+                "it": "Cervo",
+                "ru": "Олень",
+                "ar": "غزال",
+                "hi": "हिरण",
+                "ja": "鹿",
+                "ko": "사슴",
+                "zh": "鹿"
+              },
+              "imageSource": "remote",
+              "remotePath": "assets/sculptures/deer.png",
+              "remoteAssetVersion": 1,
+              "posterIconPath": "assets/icons/sculptures/deer.png",
+              "tier": "A"
+            },
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-gold",
+              "type": "standart",
+              "category": "gold",
+              "rewardCount": 1,
+              "assetName": "gold_icon",
+              "displayName": {
+                "tr": "Altın",
+                "en": "Gold",
+                "es": "Oro",
+                "fr": "Or",
+                "de": "Gold",
+                "pt": "Ouro",
+                "it": "Oro",
+                "ru": "Золото",
+                "ar": "ذهب",
+                "hi": "स्वर्ण",
+                "ja": "ゴールド",
+                "ko": "골드",
+                "zh": "金币"
+              },
+              "imageSource": "local",
+              "localImageName": "gold_icon"
+            },
+            "minAmount": 2500,
+            "maxAmount": 2500
+          },
+          {
+            "reward": {
+              "id": "reward-diamond",
+              "type": "standart",
+              "category": "diamond",
+              "rewardCount": 1,
+              "assetName": "diamond_icon",
+              "displayName": {
+                "tr": "Elmas",
+                "en": "Diamond",
+                "es": "Diamante",
+                "fr": "Diamant",
+                "de": "Diamant",
+                "pt": "Diamante",
+                "it": "Diamante",
+                "ru": "Алмаз",
+                "ar": "ألماسة",
+                "hi": "हीरा",
+                "ja": "ダイヤモンド",
+                "ko": "다이아몬드",
+                "zh": "钻石"
+              },
+              "imageSource": "local",
+              "localImageName": "diamond_icon"
+            },
+            "minAmount": 75,
+            "maxAmount": 75
+          }
+        ],
+        "randomDrops": []
+      },
+      "visuals": {
+        "closedImagePath": "assets/chests/diamond_chest_close.png",
+        "openImagePath": "assets/chests/diamond_chest_open.png"
+      }
+    },
+    {
+      "id": "chest-special-legend-ancientlancer",
+      "version": 1,
+      "chestName": {
+        "tr": "Efsane Sandığı",
+        "en": "Legend Chest",
+        "es": "Cofre Legendario",
+        "fr": "Coffre Légendaire",
+        "de": "Legendentruhe",
+        "pt": "Baú Lendário",
+        "it": "Scrigno leggendario",
+        "ru": "Легендарный сундук",
+        "ar": "صندوق الأسطورة",
+        "hi": "महान संदूक",
+        "ja": "レジェンドチェスト",
+        "ko": "전설 상자",
+        "zh": "传说宝箱"
+      },
+      "cardGradientHexes": [
+        "#EAFDFF",
+        "#72DFFF",
+        "#2A67D3"
+      ],
+      "cardTextColorHex": "#0B3A64",
+      "gradientHexBackgroundColors": [
+        "#00FFFF",
+        "#4682B4"
+      ],
+      "roadColorHex": "#7BDDF2",
+      "textHexColor": "#FFFFFF",
+      "economy": {
+        "guaranteedDrops": [
+          {
+            "reward": {
+              "id": "reward-sculpture-ancientlancer",
+              "rewardCount": 1,
+              "type": "standart",
+              "category": "sculpture",
+              "assetName": "AncientLancer",
+              "widthRatio": 0.2,
+              "heightRatio": 0.2,
+              "displayName": {
+                "tr": "Kadim Mızrakçı",
+                "en": "Ancient Lancer",
+                "es": "Lancero Antiguo",
+                "fr": "Lancier Ancien",
+                "de": "Alter Lanzenträger",
+                "pt": "Lanceiro Antigo",
+                "it": "Lanciere antico",
+                "ru": "Древний копейщик",
+                "ar": "الرمّاح القديم",
+                "hi": "प्राचीन भालाधारी",
+                "ja": "古代の槍兵",
+                "ko": "고대 창병",
+                "zh": "远古枪兵"
+              },
+              "imageSource": "remote",
+              "remotePath": "assets/sculptures/ancientLancer.png",
+              "remoteAssetVersion": 1,
+              "posterIconPath": "assets/icons/sculptures/ancientLancer.png",
+              "tier": "A"
+            },
+            "minAmount": 1,
+            "maxAmount": 1
+          },
+          {
+            "reward": {
+              "id": "reward-gold",
+              "type": "standart",
+              "category": "gold",
+              "rewardCount": 1,
+              "assetName": "gold_icon",
+              "displayName": {
+                "tr": "Altın",
+                "en": "Gold",
+                "es": "Oro",
+                "fr": "Or",
+                "de": "Gold",
+                "pt": "Ouro",
+                "it": "Oro",
+                "ru": "Золото",
+                "ar": "ذهب",
+                "hi": "स्वर्ण",
+                "ja": "ゴールド",
+                "ko": "골드",
+                "zh": "金币"
+              },
+              "imageSource": "local",
+              "localImageName": "gold_icon"
+            },
+            "minAmount": 2500,
+            "maxAmount": 2500
+          },
+          {
+            "reward": {
+              "id": "reward-diamond",
+              "type": "standart",
+              "category": "diamond",
+              "rewardCount": 1,
+              "assetName": "diamond_icon",
+              "displayName": {
+                "tr": "Elmas",
+                "en": "Diamond",
+                "es": "Diamante",
+                "fr": "Diamant",
+                "de": "Diamant",
+                "pt": "Diamante",
+                "it": "Diamante",
+                "ru": "Алмаз",
+                "ar": "ألماسة",
+                "hi": "हीरा",
+                "ja": "ダイヤモンド",
+                "ko": "다이아몬드",
+                "zh": "钻石"
+              },
+              "imageSource": "local",
+              "localImageName": "diamond_icon"
+            },
+            "minAmount": 75,
+            "maxAmount": 75
+          }
+        ],
+        "randomDrops": []
+      },
+      "visuals": {
+        "closedImagePath": "assets/chests/diamond_chest_close.png",
+        "openImagePath": "assets/chests/diamond_chest_open.png"
+      }
+    }
+  ],
+  "visuals": [
+    {
+      "id": "chest-antique",
+      "chestType": "antique",
+      "closedImagePath": "assets/chests/antique_chest_close.png",
+      "openImagePath": "assets/chests/antique_chest_open.png"
+    },
+    {
+      "id": "chest-diamond",
+      "chestType": "diamond",
+      "closedImagePath": "assets/chests/diamond_chest_close.png",
+      "openImagePath": "assets/chests/diamond_chest_open.png"
+    },
+    {
+      "id": "chest-gold",
+      "chestType": "gold",
+      "closedImagePath": "assets/chests/gold_chest_close.png",
+      "openImagePath": "assets/chests/gold_chest_open.png"
+    },
+    {
+      "id": "chest-nature",
+      "chestType": "nature",
+      "closedImagePath": "assets/chests/nature_chest_close.png",
+      "openImagePath": "assets/chests/nature_chest_open.png"
+    }
+  ],
+  "odds": {
+    "goldChestDiamondChance": 10,
+    "goldChestWaterChance": 18,
+    "natureChestAnimalChance": 30,
+    "antiqueChestAnimalChance": 80
+  },
+  "ranges": {
+    "goldChestGoldMin": 200,
+    "goldChestGoldMax": 400,
+    "goldChestDiamondMin": 2,
+    "goldChestDiamondMax": 6,
+    "goldChestWaterMin": 35,
+    "goldChestWaterMax": 60,
+    "diamondChestDiamondMin": 14,
+    "diamondChestDiamondMax": 28
+  },
+  "pools": {
+    "natureAnimals": [
+      {
+        "id": "reward-animal-cat",
+        "type": "model",
+        "category": "animal",
+        "imageName": "Cat",
+        "probabilityWeight": 1,
+        "mediaSourceType": "local_asset",
+        "mediaFileType": "image",
+        "sourceFieldKey": "cat_local",
+        "sourceVersion": "v1",
+        "displayName": {
+          "tr": "Kedi",
+          "en": "Cat",
+          "es": "Gato",
+          "fr": "Chat",
+          "de": "Katze",
+          "pt": "Gato",
+          "it": "Gatto",
+          "ru": "Кот",
+          "ar": "قطة",
+          "hi": "बिल्ली",
+          "ja": "猫",
+          "ko": "고양이",
+          "zh": "猫"
+        },
+        "imagePath": null,
+        "tier": "B"
+      },
+      {
+        "id": "reward-animal-dog",
+        "type": "model",
+        "category": "animal",
+        "imageName": "Dog",
+        "probabilityWeight": 1,
+        "mediaSourceType": "local_asset",
+        "mediaFileType": "image",
+        "sourceFieldKey": "dog_local",
+        "sourceVersion": "v1",
+        "displayName": {
+          "tr": "Köpek",
+          "en": "Dog",
+          "es": "Perro",
+          "fr": "Chien",
+          "de": "Hund",
+          "pt": "Cachorro",
+          "it": "Cane",
+          "ru": "Собака",
+          "ar": "كلب",
+          "hi": "कुत्ता",
+          "ja": "犬",
+          "ko": "강아지",
+          "zh": "狗"
+        },
+        "imagePath": null,
+        "tier": "B"
+      },
+      {
+        "id": "reward-animal-whitecat",
+        "type": "model",
+        "category": "animal",
+        "imageName": "WhiteCat",
+        "probabilityWeight": 1,
+        "mediaSourceType": "local_asset",
+        "mediaFileType": "image",
+        "sourceFieldKey": "white_cat_local",
+        "sourceVersion": "v1",
+        "displayName": {
+          "tr": "Beyaz Kedi",
+          "en": "White Cat",
+          "es": "Gato Blanco",
+          "fr": "Chat Blanc",
+          "de": "Weiße Katze",
+          "pt": "Gato Branco",
+          "it": "Gatto bianco",
+          "ru": "Белый кот",
+          "ar": "قطة بيضاء",
+          "hi": "सफेद बिल्ली",
+          "ja": "白猫",
+          "ko": "하얀 고양이",
+          "zh": "白猫"
+        },
+        "imagePath": null,
+        "tier": "B"
+      }
+    ],
+    "naturePlants": [
+      {
+        "id": "reward-plant-sunflower",
+        "type": "model",
+        "category": "plant",
+        "imageName": "SunFlower",
+        "probabilityWeight": 1,
+        "mediaSourceType": "remote_bundle",
+        "mediaFileType": "image",
+        "sourceFieldKey": "assets/plants/sunflower.png",
+        "sourceVersion": "v1",
+        "previewImageURL": "assets/icons/plants/sunflower.png",
+        "displayName": {
+          "tr": "Ayçiçeği",
+          "en": "Sun Flower",
+          "es": "Girasol",
+          "fr": "Tournesol",
+          "de": "Sonnenblume",
+          "pt": "Girassol",
+          "it": "Girasole",
+          "ru": "Подсолнух",
+          "ar": "زهرة الشمس",
+          "hi": "सूरजमुखी",
+          "ja": "ヒマワリ",
+          "ko": "해바라기",
+          "zh": "向日葵"
+        },
+        "imagePath": "assets/icons/plants/sunflower.png",
+        "tier": "C"
+      },
+      {
+        "id": "reward-plant-blueflamebush",
+        "type": "model",
+        "category": "plant",
+        "imageName": "BlueFlameBush",
+        "probabilityWeight": 1,
+        "mediaSourceType": "remote_bundle",
+        "mediaFileType": "image",
+        "sourceFieldKey": "assets/plants/blueflamebush.png",
+        "sourceVersion": "v1",
+        "previewImageURL": "assets/icons/plants/blueflamebush.png",
+        "displayName": {
+          "tr": "Mavi Alev Çalısı",
+          "en": "Blue Flame Bush",
+          "es": "Arbusto de Llama Azul",
+          "fr": "Buisson de Flamme Bleue",
+          "de": "Blauer Flammenbusch",
+          "pt": "Arbusto de Chama Azul",
+          "it": "Cespuglio di fiamma blu",
+          "ru": "Куст синего пламени",
+          "ar": "شجيرة اللهب الأزرق",
+          "hi": "नीली ज्वाला झाड़ी",
+          "ja": "青炎の茂み",
+          "ko": "푸른 불꽃 덤불",
+          "zh": "蓝焰灌木"
+        },
+        "imagePath": "assets/icons/plants/blueflamebush.png",
+        "tier": "B"
+      },
+      {
+        "id": "reward-plant-emberbud",
+        "type": "model",
+        "category": "plant",
+        "imageName": "Emberbud",
+        "probabilityWeight": 1,
+        "mediaSourceType": "remote_bundle",
+        "mediaFileType": "image",
+        "sourceFieldKey": "assets/plants/emberbud.png",
+        "sourceVersion": "v1",
+        "previewImageURL": "assets/icons/plants/emberbud.png",
+        "displayName": {
+          "tr": "Köz Tomurcuğu",
+          "en": "Emberbud",
+          "es": "Capullo de Ascuas",
+          "fr": "Bourgeon de Braise",
+          "de": "Glutknospe",
+          "pt": "Broto de Brasa",
+          "it": "Bocciolo di brace",
+          "ru": "Тлеющий бутон",
+          "ar": "برعم الجمر",
+          "hi": "अंगार कली",
+          "ja": "残り火のつぼみ",
+          "ko": "잉걸불 봉오리",
+          "zh": "余烬花蕾"
+        },
+        "imagePath": "assets/icons/plants/emberbud.png",
+        "tier": "C"
+      },
+      {
+        "id": "reward-plant-moonbell",
+        "type": "model",
+        "category": "plant",
+        "imageName": "MoonBell",
+        "probabilityWeight": 1,
+        "mediaSourceType": "remote_bundle",
+        "mediaFileType": "image",
+        "sourceFieldKey": "assets/plants/moonbel.png",
+        "sourceVersion": "v1",
+        "previewImageURL": "assets/icons/plants/moonbel.png",
+        "displayName": {
+          "tr": "Ay Çanı",
+          "en": "Moon Bell",
+          "es": "Campana Lunar",
+          "fr": "Cloche de Lune",
+          "de": "Mondglocke",
+          "pt": "Sino da Lua",
+          "it": "Campana lunare",
+          "ru": "Лунный колокольчик",
+          "ar": "جرس القمر",
+          "hi": "चंद्र घंटी",
+          "ja": "月の鈴",
+          "ko": "달의 종",
+          "zh": "月铃"
+        },
+        "imagePath": "assets/icons/plants/moonbel.png",
+        "tier": "B"
+      },
+      {
+        "id": "reward-plant-crystalreed",
+        "type": "model",
+        "category": "plant",
+        "imageName": "CrystalReed",
+        "probabilityWeight": 1,
+        "mediaSourceType": "remote_bundle",
+        "mediaFileType": "image",
+        "sourceFieldKey": "assets/plants/crystalreed.png",
+        "sourceVersion": "v1",
+        "previewImageURL": "assets/icons/plants/crystalreed.png",
+        "displayName": {
+          "tr": "Kristal Sazlık",
+          "en": "Crystal Reed",
+          "es": "Junco de Cristal",
+          "fr": "Roseau de Cristal",
+          "de": "Kristallschilf",
+          "pt": "Junco de Cristal",
+          "it": "Canna di cristallo",
+          "ru": "Хрустальный тростник",
+          "ar": "قصبة بلورية",
+          "hi": "क्रिस्टल नरकट",
+          "ja": "水晶の葦",
+          "ko": "수정 갈대",
+          "zh": "水晶芦苇"
+        },
+        "imagePath": "assets/icons/plants/crystalreed.png",
+        "tier": "B"
+      },
+      {
+        "id": "reward-plant-desertstarbloom",
+        "type": "model",
+        "category": "plant",
+        "imageName": "DesertStarBloom",
+        "probabilityWeight": 1,
+        "mediaSourceType": "remote_bundle",
+        "mediaFileType": "image",
+        "sourceFieldKey": "assets/plants/desertstar.png",
+        "sourceVersion": "v1",
+        "previewImageURL": "assets/icons/plants/desertstar.png",
+        "displayName": {
+          "tr": "Çöl Yıldızı Çiçeği",
+          "en": "Desert Star Bloom",
+          "es": "Flor Estrella del Desierto",
+          "fr": "Fleur d'Étoile du Désert",
+          "de": "Wüstensternblüte",
+          "pt": "Flor Estrela do Deserto",
+          "it": "Fiore stella del deserto",
+          "ru": "Цветок звезды пустыни",
+          "ar": "زهرة نجمة الصحراء",
+          "hi": "रेगिस्तानी तारा पुष्प",
+          "ja": "砂漠の星花",
+          "ko": "사막 별꽃",
+          "zh": "沙漠星花"
+        },
+        "imagePath": "assets/icons/plants/desertstar.png",
+        "tier": "B"
+      }
+    ],
+    "antiqueAnimals": [
+      {
+        "id": "reward-animal-cat",
+        "type": "model",
+        "category": "animal",
+        "imageName": "Cat",
+        "probabilityWeight": 1.4,
+        "mediaSourceType": "local_asset",
+        "mediaFileType": "image",
+        "sourceFieldKey": "cat_local",
+        "sourceVersion": "v1",
+        "displayName": {
+          "tr": "Kedi",
+          "en": "Cat",
+          "es": "Gato",
+          "fr": "Chat",
+          "de": "Katze",
+          "pt": "Gato",
+          "it": "Gatto",
+          "ru": "Кот",
+          "ar": "قطة",
+          "hi": "बिल्ली",
+          "ja": "猫",
+          "ko": "고양이",
+          "zh": "猫"
+        },
+        "imagePath": null,
+        "tier": "B"
+      },
+      {
+        "id": "reward-animal-dog",
+        "type": "model",
+        "category": "animal",
+        "imageName": "Dog",
+        "probabilityWeight": 1.4,
+        "mediaSourceType": "local_asset",
+        "mediaFileType": "image",
+        "sourceFieldKey": "dog_local",
+        "sourceVersion": "v1",
+        "displayName": {
+          "tr": "Köpek",
+          "en": "Dog",
+          "es": "Perro",
+          "fr": "Chien",
+          "de": "Hund",
+          "pt": "Cachorro",
+          "it": "Cane",
+          "ru": "Собака",
+          "ar": "كلب",
+          "hi": "कुत्ता",
+          "ja": "犬",
+          "ko": "강아지",
+          "zh": "狗"
+        },
+        "imagePath": null,
+        "tier": "B"
+      },
+      {
+        "id": "reward-animal-whitecat",
+        "type": "model",
+        "category": "animal",
+        "imageName": "WhiteCat",
+        "probabilityWeight": 1.4,
+        "mediaSourceType": "local_asset",
+        "mediaFileType": "image",
+        "sourceFieldKey": "white_cat_local",
+        "sourceVersion": "v1",
+        "displayName": {
+          "tr": "Beyaz Kedi",
+          "en": "White Cat",
+          "es": "Gato Blanco",
+          "fr": "Chat Blanc",
+          "de": "Weiße Katze",
+          "pt": "Gato Branco",
+          "it": "Gatto bianco",
+          "ru": "Белый кот",
+          "ar": "قطة بيضاء",
+          "hi": "सफेद बिल्ली",
+          "ja": "白猫",
+          "ko": "하얀 고양이",
+          "zh": "白猫"
+        },
+        "imagePath": null,
+        "tier": "B"
+      }
+    ],
+    "antiqueSculptures": [
+      {
+        "id": "reward-sculpture-emeralddragon",
+        "type": "model",
+        "category": "sculpture",
+        "imageName": "EmeraldDragon",
+        "probabilityWeight": 0.35,
+        "mediaSourceType": "remote_bundle",
+        "mediaFileType": "image",
+        "sourceFieldKey": "assets/sculptures/emerald_dragon.png",
+        "sourceVersion": "v1",
+        "previewImageURL": "assets/icons/sculptures/emeraldDragon.png",
+        "displayName": {
+          "tr": "Zümrüt Ejderha",
+          "en": "Emerald Dragon",
+          "es": "Dragón Esmeralda",
+          "fr": "Dragon d'Émeraude",
+          "de": "Smaragddrache",
+          "pt": "Dragão Esmeralda",
+          "it": "Drago di smeraldo",
+          "ru": "Изумрудный дракон",
+          "ar": "تنين الزمرد",
+          "hi": "पन्ना ड्रैगन",
+          "ja": "エメラルドドラゴン",
+          "ko": "에메랄드 드래곤",
+          "zh": "翡翠巨龙"
+        },
+        "imagePath": "assets/icons/sculptures/emeraldDragon.png",
+        "tier": "A"
+      },
+      {
+        "id": "reward-sculpture-deer",
+        "type": "model",
+        "category": "sculpture",
+        "imageName": "Deer",
+        "probabilityWeight": 0.35,
+        "mediaSourceType": "remote_bundle",
+        "mediaFileType": "image",
+        "sourceFieldKey": "assets/sculptures/deer.png",
+        "sourceVersion": "v1",
+        "previewImageURL": "assets/icons/sculptures/deer.png",
+        "displayName": {
+          "tr": "Geyik",
+          "en": "Deer",
+          "es": "Ciervo",
+          "fr": "Cerf",
+          "de": "Hirsch",
+          "pt": "Cervo",
+          "it": "Cervo",
+          "ru": "Олень",
+          "ar": "غزال",
+          "hi": "हिरण",
+          "ja": "鹿",
+          "ko": "사슴",
+          "zh": "鹿"
+        },
+        "imagePath": "assets/icons/sculptures/deer.png",
+        "tier": "A"
+      },
+      {
+        "id": "reward-sculpture-ancientlancer",
+        "type": "model",
+        "category": "sculpture",
+        "imageName": "AncientLancer",
+        "probabilityWeight": 0.35,
+        "mediaSourceType": "remote_bundle",
+        "mediaFileType": "image",
+        "sourceFieldKey": "assets/sculptures/ancientLancer.png",
+        "sourceVersion": "v1",
+        "previewImageURL": "assets/icons/sculptures/ancientLancer.png",
+        "displayName": {
+          "tr": "Kadim Mızrakçı",
+          "en": "Ancient Lancer",
+          "es": "Lancero Antiguo",
+          "fr": "Lancier Ancien",
+          "de": "Alter Lanzenträger",
+          "pt": "Lanceiro Antigo",
+          "it": "Lanciere antico",
+          "ru": "Древний копейщик",
+          "ar": "الرمّاح القديم",
+          "hi": "प्राचीन भालाधारी",
+          "ja": "古代の槍兵",
+          "ko": "고대 창병",
+          "zh": "远古枪兵"
+        },
+        "imagePath": "assets/icons/sculptures/ancientLancer.png",
+        "tier": "A"
+      }
+    ]
+  }
+}

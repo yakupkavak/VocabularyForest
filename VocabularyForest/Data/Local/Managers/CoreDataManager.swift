@@ -37,6 +37,7 @@ protocol CoreDataManagerProtocol: AnyObject {
     func save(in context: NSManagedObjectContext)
     func save(type contextType: CoreDataManager.ContextType)
     func deleteEverything(contextType: CoreDataManager.ContextType)
+    func deleteForestData(contextType: CoreDataManager.ContextType)
     
     // MARK: Book Operations
     
@@ -46,11 +47,13 @@ protocol CoreDataManagerProtocol: AnyObject {
     func updateBook(bookToUpdate: BookModel, learningWord: String, meaningWord: String, descriptionWord: String?, exampleSentence: String?, onComplete: () -> (), contextType: CoreDataManager.ContextType)
     func deleteBook(book: BookModel, contextType: CoreDataManager.ContextType)
     func fetchBookHelperProperties(book model: BookModel, contextType: CoreDataManager.ContextType) -> BookHelperModel?
-    func fetchAllSafeBooks(contextType: CoreDataManager.ContextType) -> [BookModel]?
+    func fetchLimitedSafeBooks(bookCount: Int, memoryType: BookMemoryType ,contextType: CoreDataManager.ContextType) -> [BookModel]?
+    func askIsEnoughtLimitedSafeBooks(bookCount: Int, memoryType: BookMemoryType ,contextType: CoreDataManager.ContextType) -> Bool?
     func fetchBooks(model: BookcaseModel, sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
     func fetchSafeBooks(model: BookcaseModel, sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
     func fetchBooks(bookcase: Bookcase, sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
-    func fetchAllBooksWithExampleDescription(sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
+    func fetchAllBooksWithExampleDescription(bookLimit: Int, contextType: CoreDataManager.ContextType) -> [BookModel]?
+    func countAllBooks(contextType: CoreDataManager.ContextType) -> Int
     func fetchSafeBooksExampleDescription(model: BookcaseModel, sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
     func fetchSafeBooksExampleDescription(bookcase: Bookcase, sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookModel]?
     // MARK: Bookcase Operations
@@ -60,7 +63,6 @@ protocol CoreDataManagerProtocol: AnyObject {
     func importBookcase(_ request: BookcaseRequest, overwrite: Bool, contextType: CoreDataManager.ContextType, completion: @escaping (Result<Bookcase, CoreDataManager.ImportBookcaseError>) -> Void)
     func deleteBookcase(bookcase model: BookcaseModel, contextType: CoreDataManager.ContextType)
     func deleteBookcase(bookcase: Bookcase, contextType: CoreDataManager.ContextType)
-    func fetchBookcaseProperties(bookcase model: BookcaseModel, contextType: CoreDataManager.ContextType) -> BookcaseStatus?
     func fetchSafeBookcases(sortDescriptors: [NSSortDescriptor]?, contextType: CoreDataManager.ContextType) -> [BookcaseModel]?
     func fetchSafeBookcase(book: BookModel, contextType: CoreDataManager.ContextType) -> BookcaseModel?
     func fetchBookcase(name: String, learningLanguageCode: String, meaningLanguageCode: String, contextType: CoreDataManager.ContextType) -> BookcaseModel?
@@ -72,32 +74,70 @@ class CoreDataManager: CoreDataManagerProtocol {
     
     weak var notificationManager: (any NotificationManagerProtocol)?
     let container: NSPersistentContainer
+    private let logger: AppLoggerProtocol
     var viewContext: NSManagedObjectContext {
         return container.viewContext
     }
     lazy var backgroundContext: NSManagedObjectContext = {
         let context = container.newBackgroundContext()
         context.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
+        context.automaticallyMergesChangesFromParent = true
         return context
     }()
     
     
     // MARK: - INIT
     
-    init(inMemory: Bool = false) {
+    init(inMemory: Bool = false, logger: AppLoggerProtocol = AppLogger.shared) {
+        self.logger = logger
         container = NSPersistentContainer(name: "VocabularyForest")
         if inMemory {
             container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
         }
-        container.loadPersistentStores { storeDescription, error in
-            if let error = error {
-                fatalError("Core data couldn't inin -> \(error.localizedDescription)")
-            }
+        if let description = container.persistentStoreDescriptions.first {
+            description.shouldMigrateStoreAutomatically = true
+            description.shouldInferMappingModelAutomatically = true
         }
+        
+        var loadError: Error?
+        container.loadPersistentStores { _, error in
+            loadError = error
+        }
+        
+        if let loadError {
+            Self.recoverFromStoreLoadFailure(container: container, error: loadError)
+        }
+        
         viewContext.automaticallyMergesChangesFromParent = true
         backgroundContext.perform { [weak self] in
             guard let self else { return }
             self.checkGame(contextType: .background)
+        }
+    }
+    
+    private static func recoverFromStoreLoadFailure(container: NSPersistentContainer, error: Error) {
+        assertionFailure("Core Data store couldn't load -> \(error.localizedDescription)")
+        
+        guard let storeURL = container.persistentStoreDescriptions.first?.url,
+              storeURL.isFileURL else {
+            fatalError("Core data couldn't init -> \(error.localizedDescription)")
+        }
+        
+        let fileManager = FileManager.default
+        let timestamp = Int(Date().timeIntervalSince1970)
+        for suffix in ["", "-wal", "-shm"] {
+            let source = URL(fileURLWithPath: storeURL.path + suffix)
+            guard fileManager.fileExists(atPath: source.path) else { continue }
+            let destination = URL(fileURLWithPath: storeURL.path + suffix + ".backup-\(timestamp)")
+            try? fileManager.moveItem(at: source, to: destination)
+        }
+        
+        var retryError: Error?
+        container.loadPersistentStores { _, error in
+            retryError = error
+        }
+        if let retryError {
+            fatalError("Core data couldn't init -> \(retryError.localizedDescription)")
         }
     }
     
@@ -137,7 +177,7 @@ class CoreDataManager: CoreDataManagerProtocol {
             do {
                 try context.save()
             } catch {
-                print("Core data couldn't saved context \(context) description -> \(error.localizedDescription)")
+                logger.error("Core Data context save failed: \(error.localizedDescription)", category: .data)
             }
         }
     }
@@ -149,22 +189,31 @@ class CoreDataManager: CoreDataManagerProtocol {
             do {
                 try context.save()
             } catch {
-                print("Core data couldn't saved context \(context) description -> \(error.localizedDescription)")
+                logger.error("Core Data context save failed: \(error.localizedDescription)", category: .data)
             }
         }
     }
     
     func deleteEverything(contextType: ContextType) {
+        batchDelete(entities: CoreDataConstant.entities, contextType: contextType)
+    }
+
+    /// Wipes only the account-owned game state; Forest relationships use Nullify rules,
+    /// so every forest entity must be deleted explicitly rather than relying on cascade.
+    func deleteForestData(contextType: ContextType) {
+        batchDelete(entities: CoreDataConstant.forestEntities, contextType: contextType)
+    }
+
+    private func batchDelete(entities: [String], contextType: ContextType) {
         let context = getContext(for: contextType)
         context.performAndWait {
-            let entities = CoreDataConstant.entities
             for entity in entities {
                 let fetchRequest = NSFetchRequest<NSFetchRequestResult>(entityName: entity)
                 let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
                 do {
                     try context.execute(deleteRequest)
                 } catch {
-                    print("Error in \(entity): \(error.localizedDescription)")
+                    logger.error("Batch delete failed for entity \(entity): \(error.localizedDescription)", category: .data)
                 }
             }
             save(in: context)
@@ -182,7 +231,7 @@ extension CoreDataManager {
         let context = getContext(for: contextType)
         return context.performAndWait {
             guard let answerBook = fetchSingleBook(book: book, contextType: contextType) else {
-                print("updateBookAnswer Error")
+                logger.error("updateBookAnswer could not find the book to update", category: .data)
                 return .error(error: nil)
             }
             if type == .competitive {
@@ -237,6 +286,13 @@ extension CoreDataManager {
         }
     }
     
+    /// Inserts a book into `bookcase` without saving and without scheduling a reminder;
+    /// the caller owns the save. Only `importBookcase` uses this, and a packet is a bulk
+    /// insert: saving per word would post one Core Data save notification per word, and
+    /// every one of those drives a full bookcase feed refresh. Reminders are skipped for
+    /// the same reason -- iOS keeps only 64 pending notification requests, so scheduling
+    /// one per packet word just burns main-actor time to have them dropped.
+    /// Single-word flows use `createSafeBook`, which still saves and schedules.
     func createBook(learningWord: String,
                     meaningWord: String,
                     exampleSentence: String?,
@@ -256,17 +312,6 @@ extension CoreDataManager {
             book.bookcase = bookcase
             book.partOfSpeech = partOfSpeech
             book.shortMemory = true
-            save(in: context)
-            let persistentBookID = book.objectID.uriRepresentation().absoluteString
-            Task { @MainActor [weak self] in
-                self?.notificationManager?.createNotification(
-                    bookId: persistentBookID,
-                    learningWord: learningWord,
-                    meaningWord: meaningWord,
-                    description: descriptionWord ?? "",
-                    example: exampleSentence ?? ""
-                )
-            }
             return book
         }
     }
@@ -299,14 +344,28 @@ extension CoreDataManager {
         let context = getContext(for: contextType)
         context.performAndWait {
             if let bookModel = fetchSingleBook(book: book, contextType: contextType) {
+                let reminderIDs = reminderIdentifiers(for: bookModel)
                 context.delete(bookModel)
-                let persistentBookID = bookModel.objectID.uriRepresentation().absoluteString
                 Task { @MainActor [weak self] in
-                    self?.notificationManager?.deleteNotification(bookId: persistentBookID)
+                    self?.notificationManager?.deleteNotifications(bookIds: reminderIDs)
                 }
                 save(in: context)
             }
         }
+    }
+
+    /// Every identifier a book's reminder may have been scheduled under.
+    ///
+    /// `createSafeBook` keys the request on the book's UUID, but packet imports used to
+    /// key it on the object id, so rows from older installs carry that spelling instead.
+    /// Removal has to try both or the reminder outlives the word it asks about -- and
+    /// since iOS keeps only 64 pending requests, every stray one crowds out a live word.
+    private func reminderIdentifiers(for book: Book) -> [String] {
+        var identifiers = [book.objectID.uriRepresentation().absoluteString]
+        if let id = book.id {
+            identifiers.append(id.uuidString)
+        }
+        return identifiers
     }
     
     // MARK: - FETCH HELPER
@@ -327,26 +386,58 @@ extension CoreDataManager {
         }
     }
     
-    func fetchAllSafeBooks(
-        contextType: ContextType
-    ) -> [BookModel]? {
+    func fetchLimitedSafeBooks(bookCount: Int, memoryType: BookMemoryType ,contextType: CoreDataManager.ContextType) -> [BookModel]? {
+        fetchRandomSafeBooks(
+            matching: NSPredicate(format: memoryType == .short ? "shortMemory == YES" : "longMemory == YES"),
+            limit: bookCount,
+            contextType: contextType
+        )
+    }
+
+    /// Picks at random because sorting by date would hand every game the same newest words.
+    /// Core Data cannot shuffle inside the store, so only the ids of the matching words are
+    /// read up front and just the picked rows are loaded.
+    private func fetchRandomSafeBooks(matching predicate: NSPredicate, limit: Int, contextType: ContextType) -> [BookModel]? {
         let context = getContext(for: contextType)
         return context.performAndWait {
-            let request = NSFetchRequest<Book>(entityName: CoreDataConstant.bookEntityName)
-            request.sortDescriptors = [
-                NSSortDescriptor(keyPath: \Book.createdDate, ascending: false)
-            ]
-            var results: [BookModel]?
-            context.performAndWait {
-                do {
-                    results = try context.fetch(request).map( { try $0.safeObject(context: context) })
-                }
-                catch {
-                    results = nil
-                    print("Fetch error: \(error.localizedDescription)")
-                }
+            let idRequest = NSFetchRequest<NSManagedObjectID>(entityName: CoreDataConstant.bookEntityName)
+            idRequest.resultType = .managedObjectIDResultType
+            // Early versions deleted a bookcase without its words; those leftovers cannot be asked
+            idRequest.predicate = NSCompoundPredicate(
+                andPredicateWithSubpredicates: [predicate, NSPredicate(format: "bookcase != nil")]
+            )
+            do {
+                let pickedIDs = Array(try context.fetch(idRequest).shuffled().prefix(limit))
+                let request = NSFetchRequest<Book>(entityName: CoreDataConstant.bookEntityName)
+                request.predicate = NSPredicate(format: "SELF IN %@", pickedIDs)
+                // One damaged record is skipped rather than failing the whole game
+                return try context.fetch(request).compactMap { try? $0.safeObject(context: context) }
+            } catch {
+                logger.error("Random books fetch failed: \(error.localizedDescription)", category: .data)
+                return nil
             }
-            return results
+        }
+    }
+    
+    func askIsEnoughtLimitedSafeBooks(bookCount: Int, memoryType: BookMemoryType, contextType: CoreDataManager.ContextType) -> Bool? {
+        let context = getContext(for: contextType)
+        let isShort = (memoryType == .short)
+        
+        return context.performAndWait {
+            let request = NSFetchRequest<Book>(entityName: CoreDataConstant.bookEntityName)
+            if isShort {
+                request.predicate = NSPredicate(format: "shortMemory == YES")
+            } else {
+                request.predicate = NSPredicate(format: "longMemory == YES")
+            }
+            
+            do {
+                let count = try context.count(for: request)
+                return count >= bookCount
+            } catch {
+                logger.error("Count fetch failed: \(error.localizedDescription)", category: .data)
+                return nil
+            }
         }
     }
     
@@ -368,13 +459,13 @@ extension CoreDataManager {
                     NSSortDescriptor(keyPath: \Book.createdDate, ascending: false)
                 ]
                 if let bookcase = fetchSingleBookcase(bookcase: model, contextType: contextType) {
-                    request.predicate = NSPredicate(format: "\(CoreDataConstant.bookcaseEntityName) == %@", bookcase)
+                    request.predicate = NSPredicate(format: "%K == %@", #keyPath(Book.bookcase), bookcase)
                     do {
                         let bookList = try context.fetch(request)
                         let bookModelList = try bookList.map({ try $0.safeObject(context: context) })
                         return bookModelList
                     } catch {
-                        print("Books couldn't fetched -> \(error)")
+                        logger.error("Books fetch failed: \(error.localizedDescription)", category: .data)
                         return nil
                     }
                 }else {
@@ -404,7 +495,7 @@ extension CoreDataManager {
                 let bookModelList = try bookList.map({ try $0.safeObject(context: context) })
                 return bookModelList
             } catch {
-                print("Books couldn't fetched -> \(error)")
+                logger.error("Books fetch failed: \(error.localizedDescription)", category: .data)
                 return nil
             }
         }
@@ -421,37 +512,26 @@ extension CoreDataManager {
             request.sortDescriptors = sortDescriptors ?? [
                 NSSortDescriptor(keyPath: \Book.createdDate, ascending: false)
             ]
-            request.predicate = NSPredicate(format: "\(CoreDataConstant.bookcaseEntityName) == %@", bookcase)
+            request.predicate = NSPredicate(format: "%K == %@", #keyPath(Book.bookcase), bookcase)
             do {
                 let bookList = try context.fetch(request)
                 let bookModelList = try bookList.map({ try $0.safeObject(context: context) })
                 return bookModelList
             } catch {
-                print("Books couldn't fetched -> \(error)")
+                logger.error("Books fetch failed: \(error.localizedDescription)", category: .data)
                 return nil
             }
         }
     }
     
-    func fetchAllBooksWithExampleDescription(
-        sortDescriptors: [NSSortDescriptor]? = nil,
-        contextType: ContextType
-    ) -> [BookModel]? {
-        let context = getContext(for: contextType)
-        return context.performAndWait {
-            let request = NSFetchRequest<Book>(entityName: CoreDataConstant.bookEntityName)
-            request.sortDescriptors = sortDescriptors ?? [
-                NSSortDescriptor(keyPath: \Book.createdDate, ascending: false)
-            ]
-            request.predicate = NSPredicate(format: "(exampleSentence != nil OR descriptionWord != nil)")
-            do {
-                let bookList = try context.fetch(request)
-                let bookModelList = try bookList.map({ try $0.safeObject(context: context) })
-                return bookModelList
-            } catch {
-                return nil
-            }
-        }
+    /// The shortMemory filter has to run before the limit: filtering afterwards lets a single
+    /// learned word leave the game short of questions.
+    func fetchAllBooksWithExampleDescription(bookLimit: Int, contextType: ContextType) -> [BookModel]? {
+        fetchRandomSafeBooks(
+            matching: NSPredicate(format: "shortMemory == YES AND (exampleSentence != nil OR descriptionWord != nil)"),
+            limit: bookLimit,
+            contextType: contextType
+        )
     }
     
     func fetchSafeBooksExampleDescription(
@@ -482,7 +562,7 @@ extension CoreDataManager {
                         let bookModelList = try bookList.map({ try $0.safeObject(context: context) })
                         return bookModelList
                     } catch {
-                        print("Books couldn't fetched -> \(error)")
+                        logger.error("Books fetch failed: \(error.localizedDescription)", category: .data)
                         return nil
                     }
                 }else {
@@ -518,9 +598,17 @@ extension CoreDataManager {
                 let bookModelList = try bookList.map({ try $0.safeObject(context: context) })
                 return bookModelList
             } catch {
-                print("Books couldn't fetched -> \(error)")
+                logger.error("Books fetch failed: \(error.localizedDescription)", category: .data)
                 return nil
             }
+        }
+    }
+
+    func countAllBooks(contextType: ContextType) -> Int {
+        let context = getContext(for: contextType)
+        return context.performAndWait {
+            let request = NSFetchRequest<Book>(entityName: CoreDataConstant.bookEntityName)
+            return (try? context.count(for: request)) ?? 0
         }
     }
 }
@@ -628,68 +716,48 @@ extension CoreDataManager {
     func deleteBookcase(bookcase model: BookcaseModel, contextType: ContextType) {
         let context = getContext(for: contextType)
         context.performAndWait {
-            let bookcase = fetchSingleBookcase(bookcase: model, contextType: contextType)
-            if let bookcase {
-                if let books = bookcase.books as? Set<Book> {
-                    for book in books {
-                        if let bookModel = try? book.safeObject(context: context) {
-                            deleteBook(book: bookModel, contextType: contextType)
-                        }
-                    }
-                }
-                context.delete(bookcase)
-            }
-            save(in: context)
+            guard let bookcase = fetchSingleBookcase(bookcase: model, contextType: contextType) else { return }
+            purge(bookcase, in: context)
         }
     }
     
     func deleteBookcase(bookcase: Bookcase, contextType: ContextType) {
         let context = getContext(for: contextType)
         context.performAndWait {
-            if let books = bookcase.books as? Set<Book> {
-                for book in books {
-                    if let bookModel = try? book.safeObject(context: context) {
-                        deleteBook(book: bookModel, contextType: contextType)
-                    }
-                }
+            purge(bookcase, in: context)
+        }
+    }
+
+    /// Deletes a bookcase and its books in a single save.
+    ///
+    /// Each book used to go through `safeObject` and then `deleteBook`, which refetched
+    /// it by id and saved the context again -- so clearing a packet-sized bookcase meant
+    /// thousands of fetches, thousands of saves, and a full bookcase feed refresh per
+    /// word, all on the caller's thread. Deleting straight off the relationship keeps it
+    /// to one save and one refresh.
+    ///
+    /// The books have to be deleted explicitly: the `books` relationship uses the Nullify
+    /// delete rule, so dropping only the bookcase would leave every word orphaned. Going
+    /// through the objects rather than `safeObject` also means a record with missing
+    /// fields is deleted instead of being silently skipped and left behind.
+    private func purge(_ bookcase: Bookcase, in context: NSManagedObjectContext) {
+        var reminderIDs: [String] = []
+        if let books = bookcase.books as? Set<Book> {
+            for book in books {
+                reminderIDs.append(contentsOf: reminderIdentifiers(for: book))
+                context.delete(book)
             }
-            viewContext.delete(bookcase)
-            save(in: context)
+        }
+        context.delete(bookcase)
+        save(in: context)
+        guard !reminderIDs.isEmpty else { return }
+        Task { @MainActor [weak self] in
+            self?.notificationManager?.deleteNotifications(bookIds: reminderIDs)
         }
     }
     
     // MARK: - FETCH HELPERS
-    
-    func fetchBookcaseProperties(bookcase model: BookcaseModel, contextType: ContextType) -> BookcaseStatus? {
-        let context = getContext(for: contextType)
-        return context.performAndWait {
-            let bookcase = fetchSingleBookcase(bookcase: model, contextType: contextType)
-            if let bookcase {
-                do {
-                    let status = BookcaseStatus(
-                        bookList: try bookcase.booksArray.map({ book in
-                            try book.safeObject(context: context)
-                        }),
-                        longMemoryCount: bookcase.longMemoryBooksCount,
-                        shortMemoryCount: bookcase.shortMemoryBooksCount,
-                        totalBooksCount: bookcase.totalBooksCount,
-                        longMemoryBooks: try bookcase.longMemoryBooks.map({ book in
-                            try book.safeObject(context: context)
-                        }),
-                        shortMemoryBooks: try bookcase.shortMemoryBooks.map({ book in
-                            try book.safeObject(context: context)
-                        })
-                    )
-                    return status
-                }catch {
-                    return nil
-                }
-            }else {
-                return nil
-            }
-        }
-    }
-    
+
     func fetchSafeBookcases(
         sortDescriptors: [NSSortDescriptor]? = nil,
         contextType: ContextType
@@ -704,7 +772,8 @@ extension CoreDataManager {
                 let list = try context.performAndWait {
                     try context.fetch(request)
                 }
-                let bookcases = try list.map( { try $0.safeObject(context: context) })
+                // One record with missing fields must not blank the whole list.
+                let bookcases = list.compactMap { try? $0.safeObject(context: context) }
                 return bookcases
             } catch {
                 return nil
@@ -729,7 +798,7 @@ extension CoreDataManager {
                 let safeBookcase = try singleBookcase.first?.safeObject(context: context)
                 return safeBookcase
             } catch {
-                print("Bookcase coduln't fetched \(error)")
+                logger.error("Bookcase fetch failed: \(error.localizedDescription)", category: .data)
                 return nil
             }
         }
@@ -752,7 +821,7 @@ extension CoreDataManager {
                 let bookcase = try firtBookcase?.safeObject(context: context)
                 return bookcase
             } catch {
-                print(error.localizedDescription)
+                logger.error("First bookcase fetch failed: \(error.localizedDescription)", category: .data)
                 return nil
             }
         }
@@ -772,7 +841,7 @@ private extension CoreDataManager {
                 let booklist = try context.fetch(request)
                 return booklist.first
             } catch {
-                print("Book id couldn't fetch \(book.id)")
+                logger.error("Book could not be fetched by id \(book.id)", category: .data)
                 return nil
             }
         }
@@ -788,7 +857,7 @@ private extension CoreDataManager {
                 let booklist = try context.fetch(request)
                 return booklist.first
             } catch {
-                print("Bookcase id couldn't fetch \(bookcase.id)")
+                logger.error("Bookcase could not be fetched by id \(bookcase.id)", category: .data)
                 return nil
             }
         }
@@ -811,7 +880,7 @@ private extension CoreDataManager {
                 }
                 catch {
                     results = nil
-                    print("Fetch error: \(error.localizedDescription)")
+                    logger.error("Fetch failed: \(error.localizedDescription)", category: .data)
                 }
             }
             return results

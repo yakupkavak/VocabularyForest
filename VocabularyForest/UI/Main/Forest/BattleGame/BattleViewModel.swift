@@ -21,6 +21,12 @@ protocol BattleViewModelProtocol: ObservableObject, BattleSceneProtocol{
     )
     func checkAnswer(answerNumber: Int)
     func startMagic(magicType: MagicType)
+    func abandonGame()
+    func continueWithDiamond() -> Bool
+    func continueWithAd(completion: @escaping (Bool) -> Void)
+    func declineContinue()
+    var continueDiamondCost: Int { get }
+    var audioService: any AudioServiceProtocol { get }
     func nextQuestion()
     func updateAudioSettings(music: Double, sfx: Double, isMuted: Bool)
     func playSoundEffect(name: String)
@@ -35,6 +41,11 @@ protocol BattleViewModelProtocol: ObservableObject, BattleSceneProtocol{
     var playerName: String { get }
     var enemyAnger: CharacterAnger? { get }
     var gameStatus: GameStatusModel { get }
+    var bookcasesList: [BookcaseModel] { get }
+    func fetchBookcases()
+    func addWordToBookcase(book: BookModel, bookcase: BookcaseModel) -> BookModel?
+    func removeAddedWord(book: BookModel)
+    func isWordAlreadyInBookcase(book: BookModel, bookcase: BookcaseModel) -> Bool
 }
 
 protocol BattleViewModelOutputProcotol: AnyObject {
@@ -44,15 +55,21 @@ protocol BattleViewModelOutputProcotol: AnyObject {
     func startMagic(magic: MagicType)
     func setupGame(enemyCharacterModels: [EnemyCharacterModel])
     func setupNextEnemy()
+    func reviveBattle()
 }
 
 class BattleViewModel: ObservableObject {
     
     // MARK: - DEPENDENCIES
     private let coreData: any CoreDataManagerProtocol
-    private let audioService: any AudioServiceProtocol
+    // Exposed because ContinueGamePopUp plays its own countdown sounds through the shared service
+    let audioService: any AudioServiceProtocol
     private let forestDataManager: any ForestDataManagerProtocol
+    private let rewardedAdService: any RewardedAdServiceProtocol
     private let playerDataManager: any PlayerDataManagerProtocol
+    private let questService: any QuestServiceProtocol
+    private let gameManager: any GameManagerProtocol
+    private let analyticsService: any AnalyticsServiceProtocol
 
     // MARK: - PROPERTIES
     
@@ -65,6 +82,7 @@ class BattleViewModel: ObservableObject {
     private var currentEnemyIndex = 0
     private var gameLevel: GameLevel? = nil
     private var questionType: BattleQuestionType? = nil
+    private var hasOfferedContinue = false
     private var battleMode: BattleEnemyModel? = nil
     weak var output: BattleViewModelOutputProcotol?
     
@@ -82,18 +100,31 @@ class BattleViewModel: ObservableObject {
         wrongWords: []
     )
     @Published var playerName: String = ""
+    @Published var bookcasesList: [BookcaseModel] = []
 
     init(
         coreDataManager: (CoreDataManagerProtocol),
         audioService: (AudioServiceProtocol),
         forestDataManager: (ForestDataManagerProtocol),
-        playerDataManager: PlayerDataManagerProtocol
+        playerDataManager: PlayerDataManagerProtocol,
+        questService: QuestServiceProtocol,
+        gameManager: GameManagerProtocol,
+        analyticsService: AnalyticsServiceProtocol = NoopAnalyticsService(),
+        rewardedAdService: RewardedAdServiceProtocol,
     ) {
         self.coreData = coreDataManager
         self.audioService = audioService
         self.forestDataManager = forestDataManager
+        self.rewardedAdService = rewardedAdService
         self.playerDataManager = playerDataManager
-        
+        self.questService = questService
+        self.gameManager = gameManager
+        self.analyticsService = analyticsService
+
+        // Warm up the rewarded ad at battle start so it is ready if the player
+        // dies and takes the watch-ad continue offer.
+        rewardedAdService.preloadAd()
+
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
             guard let self else { return }
             secondsElapsed += 1
@@ -103,6 +134,26 @@ class BattleViewModel: ObservableObject {
                 self.timer = nil
             }
         })
+    }
+}
+
+// MARK: - CONSTANTS
+
+private extension BattleViewModel {
+    enum Constants {
+        static let answersPerQuestion = 4
+    }
+
+    /// Fallback values used only when the remote economy config has not loaded yet
+    enum EconomyFallback {
+        static let minGoldPerKill = 40
+        static let maxGoldPerKill = 60
+        static let dailyKillCountCap = 15
+        static let continueDiamondCost = 25
+    }
+
+    enum AnalyticsItemName {
+        static let battleContinue = "battle_continue"
     }
 }
 
@@ -159,31 +210,37 @@ private extension BattleViewModel {
     
     //Learning modunu seçerken kitapların example ya da descriptionu olan halini veriyoruz.
     func setShortBooks(books: [BookModel], bookCount: Int) {
-        let shortBooks = books.filter { (book: BookModel) -> Bool in
-            return book.shortMemory == true
-        }
+        let shortBooks = books.filter { $0.shortMemory == true }
         var questionNumber = 1
-        for book in shortBooks.shuffled().prefix(bookCount){
-            let answer = book.learningWord
-            let answerBookcase = coreData.fetchSafeBookcase(book: book, contextType: .background)
-            let randomBooks = Array(books.filter { (indexBook: BookModel) -> Bool in
-                let indexBookcase = coreData.fetchSafeBookcase(book: indexBook, contextType: .background)
-                return indexBook != book && indexBookcase?.learningLanguage == answerBookcase?.learningLanguage && indexBook.meaningWord != book.meaningWord
-            }.shuffled().prefix(3))
+        
+        let allBookcases = coreData.fetchSafeBookcases(sortDescriptors: nil, contextType: .background) ?? []
+        var bookcaseDict: [UUID: BookcaseModel] = [:]
+        for bookcase in allBookcases {
+            bookcaseDict[bookcase.id] = bookcase
+        }
+        
+        let questionBooks = pickQuestionBooks(from: shortBooks, count: bookCount)
+        var answerDeck = makeAnswerDeck(books: books, questionBooks: questionBooks)
+        
+        for book in questionBooks {
+            let wrongAnswers = drawWrongAnswers(for: book, from: &answerDeck, bookcases: bookcaseDict)
+            
             let formatString = NSLocalizedString("quiz_question_format", comment: "Learning vocabulary question title")
             let finalQuestionText = String(format: formatString, book.learningWord.firstUppercased)
+            
             let model = QuestionModel(
                 questionTitle: finalQuestionText,
                 answers: [
                     AnswerModel(book: book, answer: book.meaningWord, isTrue: true),
-                    AnswerModel(book: nil, answer: randomBooks[safe: 0]?.meaningWord ?? "Agile", isTrue: false),
-                    AnswerModel(book: nil, answer: randomBooks[safe: 1]?.meaningWord ?? "Player", isTrue: false),
-                    AnswerModel(book: nil, answer: randomBooks[safe: 2]?.meaningWord ?? "Who", isTrue: false),
-                ].shuffled(),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 0] ?? "Agile", isTrue: false),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 1] ?? "Player", isTrue: false),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 2] ?? "Who", isTrue: false),
+                ].shuffled(), partOfSpeech: book.partOfSpeech,
                 questionNumber: questionNumber,
                 description: book.learningWord,
-                example: book.exampleSentence,
+                example: book.exampleSentence
             )
+            
             questionList.append(model)
             answerBooks.append(book)
             questionNumber += 1
@@ -195,26 +252,33 @@ private extension BattleViewModel {
             return book.longMemory == true
         }
         var questionNumber = 1
-        for book in longBooks.shuffled().prefix(bookCount){
+        
+        let allBookcases = coreData.fetchSafeBookcases(sortDescriptors: nil, contextType: .background) ?? []
+        var bookcaseDict: [UUID: BookcaseModel] = [:]
+        for bookcase in allBookcases {
+            bookcaseDict[bookcase.id] = bookcase
+        }
+        
+        let questionBooks = pickQuestionBooks(from: longBooks, count: bookCount)
+        var answerDeck = makeAnswerDeck(books: books, questionBooks: questionBooks)
+        
+        for book in questionBooks {
             let answer = book.learningWord
-            let answerBookcase = coreData.fetchSafeBookcase(book: book, contextType: .background)
-            let randomBooks = Array(books.filter { (indexBook: BookModel) -> Bool in
-                let indexBookcase = coreData.fetchSafeBookcase(book: indexBook, contextType: .background)
-                return indexBook != book && indexBookcase?.learningLanguage == answerBookcase?.learningLanguage && indexBook.meaningWord != book.meaningWord
-            }).shuffled().prefix(3)
+            let wrongAnswers = drawWrongAnswers(for: book, from: &answerDeck, bookcases: bookcaseDict)
+            
             let formatString = NSLocalizedString("quiz_question_format", comment: "Learning vocabulary question title")
             let finalQuestionText = String(format: formatString, answer)
             let model = QuestionModel(
                 questionTitle: finalQuestionText,
                 answers: [
-                    AnswerModel(book: book,answer: book.meaningWord, isTrue: true),
-                    AnswerModel(book: nil,answer: randomBooks[safe: 0]?.meaningWord ?? "Agile", isTrue: false),
-                    AnswerModel(book: nil,answer: randomBooks[safe: 1]?.meaningWord ?? "Player", isTrue: false),
-                    AnswerModel(book: nil,answer: randomBooks[safe: 2]?.meaningWord ?? "Who", isTrue: false),
-                ].shuffled(),
+                    AnswerModel(book: book, answer: book.meaningWord, isTrue: true),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 0] ?? "Agile", isTrue: false),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 1] ?? "Player", isTrue: false),
+                    AnswerModel(book: nil, answer: wrongAnswers[safe: 2] ?? "Who", isTrue: false),
+                ].shuffled(), partOfSpeech: book.partOfSpeech,
                 questionNumber: questionNumber,
                 description: nil,
-                example: nil,
+                example: nil
             )
             questionList.append(model)
             answerBooks.append(book)
@@ -222,8 +286,99 @@ private extension BattleViewModel {
         }
     }
     
+    /// Copies of a word (such as the ones added to another bookcase after a game) go last, so no
+    /// word is asked twice while there is still a different one to ask.
+    func pickQuestionBooks(from books: [BookModel], count: Int) -> [BookModel] {
+        var askedWords: Set<String> = []
+        var distinctBooks: [BookModel] = []
+        var copies: [BookModel] = []
+        for book in books.shuffled() {
+            if askedWords.insert(normalized(book.learningWord)).inserted {
+                distinctBooks.append(book)
+            } else {
+                copies.append(book)
+            }
+        }
+        return Array((distinctBooks + copies).prefix(count))
+    }
+    
+    /// Words that are not asked in this game come first, so a wrong answer rarely gives away
+    /// the answer of another question.
+    func makeAnswerDeck(books: [BookModel], questionBooks: [BookModel]) -> [BookModel] {
+        let questionIds = Set(questionBooks.map(\.id))
+        return books.filter { !questionIds.contains($0.id) }.shuffled() + questionBooks.shuffled()
+    }
+    
+    /// Drawn words go to the bottom of the deck, so an option only comes back after the others
+    /// have been shown. A question never lists the same meaning twice.
+    func drawWrongAnswers(for book: BookModel, from deck: inout [BookModel], bookcases: [UUID: BookcaseModel]) -> [String] {
+        let answerBookcase = bookcases[book.bookcaseId]
+        let word = normalized(book.learningWord)
+        var usedMeanings: Set<String> = [normalized(book.meaningWord)]
+        var drawnBooks: [BookModel] = []
+        
+        for candidate in deck where drawnBooks.count < Constants.answersPerQuestion - 1 {
+            let bookcase = bookcases[candidate.bookcaseId]
+            guard bookcase?.learningLanguage == answerBookcase?.learningLanguage,
+                  bookcase?.meaningLanguage == answerBookcase?.meaningLanguage,
+                  normalized(candidate.learningWord) != word,
+                  usedMeanings.insert(normalized(candidate.meaningWord)).inserted
+            else { continue }
+            drawnBooks.append(candidate)
+        }
+        
+        let drawnIds = Set(drawnBooks.map(\.id))
+        deck.removeAll { drawnIds.contains($0.id) }
+        deck += drawnBooks
+        return drawnBooks.map(\.meaningWord)
+    }
+    
+    /// Options are shown capitalized, so "happy" and "Happy" count as the same one.
+    func normalized(_ text: String) -> String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+    
     func gameOver() {
         uiStation = .gameOver
+    }
+    
+    /// Grants gold for a defeated enemy using the remote economy config; daily cap is enforced by the manager
+    func grantKillGold() {
+        let killCap = gameManager.currentEconomyConfig()?.killCap
+        let minGold = killCap?.minGoldPerKill ?? EconomyFallback.minGoldPerKill
+        let maxGold = killCap?.maxGoldPerKill ?? EconomyFallback.maxGoldPerKill
+        let dailyCap = killCap?.dailyKillCountCap ?? EconomyFallback.dailyKillCountCap
+        // TODO: SHOW SAVE ERROR
+        if let grantedGold = try? forestDataManager.registerKillGold(
+            minGold: minGold,
+            maxGold: maxGold,
+            dailyCap: dailyCap,
+            contextType: .background
+        ) {
+            gameStatus.earnedGold += grantedGold
+            analyticsService.log(.virtualCurrencyEarned(
+                currencyName: AnalyticsVirtualCurrency.gold,
+                value: grantedGold,
+                source: AnalyticsGoldSource.battleKill
+            ))
+        }
+    }
+    
+    /// Clears all per-game state so a cached view model can start a fresh game
+    func resetGameState() {
+        questionList = []
+        answerBooks = []
+        currentQuestionId = 0
+        currentEnemyIndex = 0
+        hasOfferedContinue = false
+        currentQuestion = nil
+        errorModel = nil
+        questionStation = .notDetermined
+        gameStatus = GameStatusModel(
+            trueCount: 0,
+            wrongCount: 0,
+            wrongWords: []
+        )
     }
     
     func nextEnemy() {
@@ -232,6 +387,15 @@ private extension BattleViewModel {
             enemyAnger?.currentLevel = 0
             prepareEnemyLevel(gameLevel: safeGameLevel, characterModel: nextEnemy)
         }
+    }
+
+    /// Resumes a lost battle: the player's progress is kept, only the enemy's
+    /// energy is cleared and both characters respawn at their start positions.
+    func reviveAfterDeath() {
+        enemyAnger?.currentLevel = 0
+        questionStation = .waiting
+        output?.reviveBattle()
+        askQuestion()
     }
 }
 
@@ -246,7 +410,10 @@ extension BattleViewModel: BattleViewModelProtocol {
         gameLevel: GameLevel,
     ) {
         var books: [BookModel] = []
-        
+        let minBook = calculateMinBookCount(battleMode: battleMode, gameLevel: gameLevel)
+        // Wide enough that the answer options do not have to repeat during a game
+        let poolSize = minBook * Constants.answersPerQuestion
+
         if questionType == .learning {
             if let bookcaseModel {
                 guard let bookcase = coreData.fetchBookcase(
@@ -264,7 +431,7 @@ extension BattleViewModel: BattleViewModelProtocol {
                 }
                 books = spesificBooks
             } else {
-                guard let allBooks = coreData.fetchAllBooksWithExampleDescription(sortDescriptors: nil, contextType: .background) else {
+                guard let allBooks = coreData.fetchAllBooksWithExampleDescription(bookLimit: poolSize, contextType: .background) else {
                     errorModel = .emptyBookcase
                     return
                 }
@@ -290,7 +457,7 @@ extension BattleViewModel: BattleViewModelProtocol {
                 }
                 books = spesificBooks
             } else {
-                guard let allBooks = coreData.fetchAllSafeBooks(contextType: .background) else {
+                guard let allBooks = coreData.fetchLimitedSafeBooks(bookCount: poolSize, memoryType: questionType == .remainder ? .long : .short, contextType: .background) else {
                     errorModel = .emptyBookcase
                     return
                 }
@@ -299,7 +466,6 @@ extension BattleViewModel: BattleViewModelProtocol {
         }
         let safePlayerModel = playerDataManager.fetchSafePlayer(contextType: .main)
         playerName = safePlayerModel?.name ?? String(localized: "Ichigo")
-        let minBook = calculateMinBookCount(battleMode: battleMode, gameLevel: gameLevel)
         self.gameLevel = gameLevel
         self.questionType = questionType
         self.battleMode = battleMode
@@ -311,7 +477,7 @@ extension BattleViewModel: BattleViewModelProtocol {
         }
         preparePlayerLevel(gameLevel: gameLevel)
         prepareEnemyLevel(gameLevel: gameLevel, characterModel: firstEnemy)
-        questionList = []
+        resetGameState()
         switch questionType {
         case .learning, .competitive:
             setShortBooks(books: books, bookCount: minBook)
@@ -319,6 +485,10 @@ extension BattleViewModel: BattleViewModelProtocol {
             setLongBooks(books: books, bookCount: minBook)
         }
         uiStation = .notDetermined
+        analyticsService.log(.levelStart(
+            levelName: gameLevel.valueForCoreData,
+            character: battleMode.valueForCoreData
+        ))
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             self?.askQuestion()
         }
@@ -350,7 +520,7 @@ extension BattleViewModel: BattleViewModelProtocol {
                         coreData.updateBookAnswer(book: answerBook, type: questionType, contextType: .background)
                         _ = playerDataManager.increaseMonthlyLearnedCount(for: questionType, contextType: .background)
                         // TODO: SHOW SAVE ERROR
-                        let saveResult = forestDataManager.correctAnswer(questionType: questionType, contextType: .background)
+                        try? questService.correctAnswer(questionType: questionType)
                     }
                     output?.correctAnswer()
                 }else {
@@ -370,7 +540,54 @@ extension BattleViewModel: BattleViewModelProtocol {
     
     func startMagic(magicType: MagicType) {
         uiStation = .notDetermined
+        analyticsService.log(.magicUsed(magicType: String(describing: magicType)))
         output?.startMagic(magic: magicType)
+    }
+
+    func abandonGame() {
+        guard let gameLevel else { return }
+        analyticsService.log(.gameAbandoned(
+            levelName: gameLevel.valueForCoreData,
+            questionIndex: currentQuestionId
+        ))
+    }
+
+    var continueDiamondCost: Int {
+        gameManager.currentEconomyConfig()?.battleContinue?.diamondCost ?? EconomyFallback.continueDiamondCost
+    }
+
+    /// Returns false when the balance is insufficient or the spend fails; the offer stays open in that case
+    func continueWithDiamond() -> Bool {
+        let cost = continueDiamondCost
+        guard let forest = forestDataManager.fetchSafeForest(contextType: .main).data,
+              forest.diamondValue >= cost else { return false }
+        guard forestDataManager.updateDiamondValue(diamond: -cost, contextType: .main).status == .success else {
+            return false
+        }
+        analyticsService.log(.virtualCurrencySpent(
+            itemName: AnalyticsItemName.battleContinue,
+            currencyName: AnalyticsVirtualCurrency.diamond,
+            value: cost
+        ))
+        reviveAfterDeath()
+        return true
+    }
+
+    /// Revives only when the ad reports an earned reward; the offer stays open otherwise
+    func continueWithAd(completion: @escaping (Bool) -> Void) {
+        rewardedAdService.showRewardedAd { [weak self] rewarded in
+            guard let self else { return }
+            if rewarded {
+                reviveAfterDeath()
+            }
+            completion(rewarded)
+        }
+    }
+
+    func declineContinue() {
+        gameStatus.userWon = false
+        uiStation = .gameOver
+        logLevelEnd(isWon: false)
     }
     
     func nextQuestion() {
@@ -402,39 +619,82 @@ extension BattleViewModel: BattleViewModelProtocol {
     func playSoundEffect(name: String) {
         audioService.playSFX(filename: name)
     }
+    
+    func fetchBookcases() {
+        bookcasesList = coreData.fetchSafeBookcases(
+            sortDescriptors: nil,
+            contextType: .main
+        ) ?? []
+    }
+    
+    /// Copies a wrongly answered word into the given bookcase; returns the created book so it can be undone
+    func addWordToBookcase(book: BookModel, bookcase: BookcaseModel) -> BookModel? {
+        coreData.createSafeBook(
+            learningWord: book.learningWord,
+            meaningWord: book.meaningWord,
+            exampleSentence: book.exampleSentence,
+            descriptionWord: book.descriptionWord,
+            partOfSpeech: book.partOfSpeech.rawValue,
+            safeBookcase: bookcase,
+            contextType: .main
+        )
+    }
+    
+    /// Removes a previously added copy when the user changes the target bookcase
+    func removeAddedWord(book: BookModel) {
+        coreData.deleteBook(book: book, contextType: .main)
+    }
+    
+    /// True when the bookcase already contains the same learning word (case/diacritic insensitive)
+    func isWordAlreadyInBookcase(book: BookModel, bookcase: BookcaseModel) -> Bool {
+        let books = coreData.fetchSafeBooks(model: bookcase, sortDescriptors: nil, contextType: .main) ?? []
+        return books.contains { existing in
+            existing.learningWord.compare(
+                book.learningWord,
+                options: [.caseInsensitive, .diacriticInsensitive]
+            ) == .orderedSame
+        }
+    }
 }
 
 // MARK: - BATTLE SCENE PROTOCOL
 
 extension BattleViewModel: BattleSceneProtocol {
     func roundComplete() {
+        grantKillGold()
         output?.setupNextEnemy()
         playerAnger?.currentLevel = 0
         nextQuestion()
         nextEnemy()
     }
     func playerDead() {
-        gameStatus.userWon = false
-        uiStation = .gameOver
+        // The continue offer is a one-shot per game: only the first death shows
+        // the popup, a second death is a definitive defeat.
+        guard !hasOfferedContinue else {
+            declineContinue()
+            return
+        }
+        hasOfferedContinue = true
+        // The run is not over yet: offer a paid/ad continue first.
+        // The defeat is only committed in declineContinue().
+        uiStation = .continueOffer
     }
     func playerWon() {
+        grantKillGold()
         if let gameLevel, let questionType, let battleMode {
-            let result = forestDataManager.winGame(
-                gameLevel: gameLevel,
-                battleEnemyMode: battleMode,
-                gameType: questionType,
-                contextType: .background
-            )
-            switch result.status {
-            case .success:
-                print("player won saved")
-            case .loading:
-                print("")
-            case .error:
-                print("couldn't save progress")
-            }
+            try? questService.winGame(gameLevel: gameLevel, battleEnemyMode: battleMode, questionType: questionType)
         }
         gameStatus.userWon = true
         uiStation = .gameOver
+        logLevelEnd(isWon: true)
+    }
+
+    private func logLevelEnd(isWon: Bool) {
+        guard let gameLevel else { return }
+        analyticsService.log(.levelEnd(
+            levelName: gameLevel.valueForCoreData,
+            isWon: isWon,
+            score: gameStatus.trueCount
+        ))
     }
 }

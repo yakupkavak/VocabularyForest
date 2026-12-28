@@ -1,0 +1,11 @@
+{
+  "adventureRoadConfigVersion": "adventure_road_rewards_config_v5",
+  "chestRewardsConfigVersion": "chest_rewards_config_v6",
+  "dailySpinRewardsConfigVersion": "daily_spin_rewards_config_v6",
+  "gameEconomyConfigVersion": "game_economy_config_v7",
+  "marketConfigVersion": "market_config_v5",
+  "questsConfigVersion": "quests_config_v7",
+  "rewardsConfigVersion": "rewards_config_v2",
+  "starterCompanionsConfigVersion": "starter_companions_config_v2",
+  "weeklyRewardsConfigVersion": "weekly_rewards_config_v4"
+}

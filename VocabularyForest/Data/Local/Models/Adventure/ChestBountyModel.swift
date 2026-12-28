@@ -7,11 +7,45 @@
 
 import Foundation
 
-enum ChestBountyModel: Encodable {
-    case gold
-    case nature
-    case diamond
-    case antique
+struct LocalChestModel: Hashable {
+    let id: String
+    let version: Int
+    let displayName: RemoteLocalizedText
+    let closeLocalImagePath: RewardAssetReference
+    let openLocalImagePath: RewardAssetReference
+    let textHexColor: String?
+    let backgroundGradientColors: [String]?
+    let roadColorHex: String?
+    let cardGradientHexes: [String]?
+    let cardTextColorHex: String?
+    /// Guaranteed S/S+ drop configuration; nil for chests without pity
+    let pity: LocalChestPityModel?
+
+    init(
+        id: String,
+        version: Int,
+        displayName: RemoteLocalizedText,
+        closeLocalImagePath: RewardAssetReference,
+        openLocalImagePath: RewardAssetReference,
+        textHexColor: String?,
+        backgroundGradientColors: [String]?,
+        roadColorHex: String? = nil,
+        cardGradientHexes: [String]? = nil,
+        cardTextColorHex: String? = nil,
+        pity: LocalChestPityModel? = nil
+    ) {
+        self.id = id
+        self.version = version
+        self.displayName = displayName
+        self.closeLocalImagePath = closeLocalImagePath
+        self.openLocalImagePath = openLocalImagePath
+        self.textHexColor = textHexColor
+        self.backgroundGradientColors = backgroundGradientColors
+        self.roadColorHex = roadColorHex
+        self.cardGradientHexes = cardGradientHexes
+        self.cardTextColorHex = cardTextColorHex
+        self.pity = pity
+    }
 }
 
 enum ChestStatus {
@@ -19,73 +53,30 @@ enum ChestStatus {
     case close
 }
 
-extension ChestBountyModel: Rewardable {
-    var rewardCount: Int? {
-        return nil
-    }
+/// Rewards guaranteed by the pity system at a fixed open count,
+/// surfaced at the top of the chest info popup
+struct ChestPityInfoModel: Hashable {
+    let tier: RewardTier
+    let threshold: Int
+    let rewards: [LocalRewardModel]
+}
+
+/// Everything the chest info popup renders: possible drops plus pity guarantees
+struct ChestInfoModel: Hashable {
+    let drops: [ChestDropInfoModel]
+    let pityGuarantees: [ChestPityInfoModel]
+}
+
+/// A single possible drop of a chest, used to inform the user before purchase
+struct ChestDropInfoModel: Identifiable, Hashable {
+    let id: String
+    let reward: LocalRewardModel
+    /// nil means the drop is guaranteed
+    let chancePercent: Int?
+    let minAmount: Int
+    let maxAmount: Int
     
-    var coreDataValueString: String {
-        return switch  self {
-            case .gold:
-               "gold_chest"
-            case .nature:
-                "nature_chest"
-            case .diamond:
-                "diamond_chest"
-            case .antique:
-                "antique_chest"
-            }
-    }
-    
-    var rewardImage: String {
-        return switch self {
-        case .gold:
-            "gold_chest_close"
-        case .nature:
-            "nature_chest_close"
-        case .diamond:
-            "diamond_chest_close"
-        case .antique:
-            "antique_chest_close"
-        }
-    }
-    
-    var typeName: String {
-        return switch  self {
-        case .gold:
-           "gold_chest"
-        case .nature:
-            "nature_chest"
-        case .diamond:
-            "diamond_chest"
-        case .antique:
-            "antique_chest"
-        }
-    }
-    
-    var rewardName: String {
-        return switch  self {
-        case .gold:
-           String(localized: "gold_chest")
-        case .nature:
-            String(localized:  "nature_chest")
-        case .diamond:
-            String(localized:  "diamond_chest")
-        case .antique:
-            String(localized:  "antique_chest")
-        }
-    }
-    
-    func getChestImage(status: ChestStatus) -> String {
-        return switch self {
-        case .gold:
-            status == .open ? "gold_chest_open" : "gold_chest_close"
-        case .nature:
-            status == .open ? "nature_chest_open" : "nature_chest_close"
-        case .diamond:
-            status == .open ? "diamond_chest_open" : "diamond_chest_close"
-        case .antique:
-            status == .open ? "antique_chest_open" : "antique_chest_close"
-        }
+    var amountText: String {
+        minAmount == maxAmount ? "x\(minAmount)" : "x\(minAmount)-\(maxAmount)"
     }
 }
